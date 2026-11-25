@@ -1,0 +1,51 @@
+query Gene($geneId: String!, $referenceGenome: ReferenceGenomeId!) {
+    gene(gene_id: $geneId, reference_genome: $referenceGenome) {
+    gene_id
+    symbol
+    canonical_transcript_id
+    flags
+    gnomad_constraint {
+        exp_syn
+        obs_syn
+        exp_mis
+        obs_mis
+    }
+    }
+}
+
+query VariantsInGene(
+    $geneId: String!,
+    $datasetId: DatasetId!,
+    $referenceGenome: ReferenceGenomeId!
+) {
+    gene(gene_id: $geneId, reference_genome: $referenceGenome) {
+    variants(dataset: $datasetId) {
+        variant_id
+        pos
+        rsids
+        transcript_id
+        consequence
+        hgvsc
+        hgvsp
+        lof
+        flags
+        exome { ac an af filters }
+        genome { ac an af filters }
+        joint { ac an filters }
+    }
+    }
+}
+
+query StructuralVariantsInGene(
+    $geneId: String!,
+    $datasetId: StructuralVariantDatasetId!,
+    $referenceGenome: ReferenceGenomeId!
+) {
+    gene(gene_id: $geneId, reference_genome: $referenceGenome) {
+    structural_variants(dataset: $datasetId) {
+        variant_id
+        consequence
+        filters
+    }
+    }
+}

@@ -1,0 +1,80 @@
+// Configuration file for gnomAD fetching
+// gnomAD datasets (SNV & SV) and reference chromosome are required for each gene symbol
+
+{
+  "GSTT1": {
+    "gnomad_dataset": "gnomad_r2_1",
+    "gnomad_sv_dataset": "gnomad_sv_r2_1",  // GSTT1 is not present in gnomAD v4. YZ recommended using v2
+    "reference_genome": "GRCh37"
+  },
+  "GSTM1": {
+    "gnomad_dataset": "gnomad_r4",
+    "gnomad_sv_dataset": "gnomad_sv_r4",
+    "reference_genome": "GRCh38"
+  },
+  "GSTM3": {
+    "gnomad_dataset": "gnomad_r4",
+    "gnomad_sv_dataset": "gnomad_sv_r4",
+    "reference_genome": "GRCh38"
+  },
+  "GSTM5": {
+    "gnomad_dataset": "gnomad_r4",
+    "gnomad_sv_dataset": "gnomad_sv_r4",
+    "reference_genome": "GRCh38"
+  },
+  "GSTO1": {
+    "gnomad_dataset": "gnomad_r4",
+    "gnomad_sv_dataset": "gnomad_sv_r4",
+    "reference_genome": "GRCh38"
+  },
+  "GSTA1": {
+    "gnomad_dataset": "gnomad_r4",
+    "gnomad_sv_dataset": "gnomad_sv_r4",
+    "reference_genome": "GRCh38"
+  },
+  "GSTA3": {
+    "gnomad_dataset": "gnomad_r4",
+    "gnomad_sv_dataset": "gnomad_sv_r4",
+    "reference_genome": "GRCh38"
+  },
+  "GSTA4": {
+    "gnomad_dataset": "gnomad_r4",
+    "gnomad_sv_dataset": "gnomad_sv_r4",
+    "reference_genome": "GRCh38"
+  },
+  "GSTA5": {
+    "gnomad_dataset": "gnomad_r4",
+    "gnomad_sv_dataset": "gnomad_sv_r4",
+    "reference_genome": "GRCh38"
+  },
+  "GSTM2": {
+    "gnomad_dataset": "gnomad_r4",
+    "gnomad_sv_dataset": "gnomad_sv_r4",
+    "reference_genome": "GRCh38"
+  },
+  "GSTM4": {
+    "gnomad_dataset": "gnomad_r4",
+    "gnomad_sv_dataset": "gnomad_sv_r4",
+    "reference_genome": "GRCh38"
+  },
+  "GSTO2": {
+    "gnomad_dataset": "gnomad_r4",
+    "gnomad_sv_dataset": "gnomad_sv_r4",
+    "reference_genome": "GRCh38"
+  },
+  "GSTP1": {
+    "gnomad_dataset": "gnomad_r4",
+    "gnomad_sv_dataset": "gnomad_sv_r4",
+    "reference_genome": "GRCh38"
+  },
+  "GSTT2": {
+    "gnomad_dataset": "gnomad_r4",
+    "gnomad_sv_dataset": "gnomad_sv_r4",
+    "reference_genome": "GRCh38"
+  },
+  "GSTZ1": {
+    "gnomad_dataset": "gnomad_r4",
+    "gnomad_sv_dataset": "gnomad_sv_r4",
+    "reference_genome": "GRCh38"
+  }
+}

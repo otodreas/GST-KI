@@ -1,6 +1,7 @@
 import polars as pl
 import pytest
 from graphql import get_operation_ast, print_ast
+from pydantic import ValidationError
 
 from otodreas_gst_ki.gnomad import config, fetch
 
@@ -16,6 +17,51 @@ def test_queries_are_loaded_from_graphql_resource():
         operation = get_operation_ast(fetch._QUERY_DOCUMENT.document, operation_name)
         assert operation is not None
         assert print_ast(query.document) == print_ast(operation)
+
+
+def test_row_types_validate_fetched_fields_strictly():
+    variant_row = {
+        "gene_id": "ENSG00000184674",
+        "gene_symbol": "GSTT1",
+        "variant_id": "1-10-A-G",
+        "pos": "10",
+        "rsids": [],
+        "transcript_id": "ENST00000248935",
+        "consequence": "missense_variant",
+        "hgvsc": "c.1A>G",
+        "hgvsp": "p.Lys1Arg",
+        "lof": None,
+        "flags": [],
+        "ac_exome": 1,
+        "an_exome": 100,
+        "af_exome": 0.01,
+        "pass_exome": True,
+        "ac_genome": 0,
+        "an_genome": 0,
+        "af_genome": None,
+        "pass_genome": False,
+        "ac_joint": 1,
+        "an_joint": 100,
+        "af_joint": 0.01,
+        "pass_joint": True,
+        "pass": True,
+    }
+    with pytest.raises(ValidationError):
+        fetch._validate_row(fetch.VariantRow, variant_row)
+
+    with pytest.raises(ValidationError):
+        fetch._validate_row(
+            fetch.StructuralVariantRow,
+            {
+                "gene_id": "ENSG00000184674",
+                "gene_symbol": "GSTT1",
+                "variant_id": "DEL_1",
+                "consequence": "lof",
+                "filters": [],
+                "pass": True,
+                "unexpected": "field",
+            },
+        )
 
 
 class FakeSession:
@@ -144,9 +190,11 @@ def test_fetch_genes_returns_typed_empty_tables_without_creating_client(monkeypa
     assert tables.genes.is_empty()
     assert tables.variants.is_empty()
     assert tables.structural_variants.is_empty()
-    assert tables.genes.schema == fetch.GENE_SCHEMA
-    assert tables.variants.schema == fetch.VARIANT_SCHEMA
-    assert tables.structural_variants.schema == fetch.STRUCTURAL_VARIANT_SCHEMA
+    assert tables.genes.schema == fetch._polars_schema(fetch.GeneRow)
+    assert tables.variants.schema == fetch._polars_schema(fetch.VariantRow)
+    assert tables.structural_variants.schema == fetch._polars_schema(
+        fetch.StructuralVariantRow
+    )
 
 
 def test_fetch_genes_rejects_missing_gene(monkeypatch):

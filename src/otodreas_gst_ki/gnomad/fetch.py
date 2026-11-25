@@ -4,15 +4,16 @@ import time
 from collections.abc import Sequence
 from dataclasses import dataclass
 from importlib.resources import files
-from typing import Any
+from types import UnionType
+from typing import Any, TypedDict, get_args, get_origin, get_type_hints
 
 import polars as pl
 from gql import Client, gql
 from gql.transport.requests import RequestsHTTPTransport
 from graphql import get_operation_ast, print_ast
+from pydantic import ConfigDict, TypeAdapter
 
 from otodreas_gst_ki.gnomad.config import GnomadConfig, GnomadGeneConfig
-from otodreas_gst_ki.gnomad.structs import gene_to_ensembl
 
 API_URL = "https://gnomad.broadinstitute.org/api"
 DEFAULT_REQUEST_DELAY = 6.0
@@ -31,51 +32,67 @@ GENE_QUERY = _query_for("Gene")
 VARIANT_QUERY = _query_for("VariantsInGene")
 STRUCTURAL_VARIANT_QUERY = _query_for("StructuralVariantsInGene")
 
-GENE_SCHEMA = {
-    "gene_id": pl.String,
-    "symbol": pl.String,
-    "canonical_transcript_id": pl.String,
-    "flags": pl.List(pl.String),
-    "exp_syn": pl.Float64,
-    "obs_syn": pl.Int64,
-    "exp_mis": pl.Float64,
-    "obs_mis": pl.Int64,
-}
 
-VARIANT_SCHEMA = {
-    "gene_id": pl.String,
-    "gene_symbol": pl.String,
-    "variant_id": pl.String,
-    "pos": pl.Int64,
-    "rsids": pl.List(pl.String),
-    "transcript_id": pl.String,
-    "consequence": pl.String,
-    "hgvsc": pl.String,
-    "hgvsp": pl.String,
-    "lof": pl.String,
-    "flags": pl.List(pl.String),
-    "ac_exome": pl.Int64,
-    "an_exome": pl.Int64,
-    "af_exome": pl.Float64,
-    "pass_exome": pl.Boolean,
-    "ac_genome": pl.Int64,
-    "an_genome": pl.Int64,
-    "af_genome": pl.Float64,
-    "pass_genome": pl.Boolean,
-    "ac_joint": pl.Int64,
-    "an_joint": pl.Int64,
-    "af_joint": pl.Float64,
-    "pass_joint": pl.Boolean,
-    "pass": pl.Boolean,
-}
+class GeneRow(TypedDict):
+    gene_id: str
+    symbol: str
+    canonical_transcript_id: str
+    flags: list[str] | None
+    exp_syn: float | None
+    obs_syn: int | None
+    exp_mis: float | None
+    obs_mis: int | None
 
-STRUCTURAL_VARIANT_SCHEMA = {
-    "gene_id": pl.String,
-    "gene_symbol": pl.String,
-    "variant_id": pl.String,
-    "consequence": pl.String,
-    "filters": pl.List(pl.String),
-    "pass": pl.Boolean,
+
+VariantRow = TypedDict(
+    "VariantRow",
+    {
+        "gene_id": str,
+        "gene_symbol": str,
+        "variant_id": str,
+        "pos": int,
+        "rsids": list[str] | None,
+        "transcript_id": str | None,
+        "consequence": str | None,
+        "hgvsc": str | None,
+        "hgvsp": str | None,
+        "lof": str | None,
+        "flags": list[str] | None,
+        "ac_exome": int,
+        "an_exome": int,
+        "af_exome": float | None,
+        "pass_exome": bool,
+        "ac_genome": int,
+        "an_genome": int,
+        "af_genome": float | None,
+        "pass_genome": bool,
+        "ac_joint": int,
+        "an_joint": int,
+        "af_joint": float | None,
+        "pass_joint": bool,
+        "pass": bool,
+    },
+)
+
+
+StructuralVariantRow = TypedDict(
+    "StructuralVariantRow",
+    {
+        "gene_id": str,
+        "gene_symbol": str,
+        "variant_id": str,
+        "consequence": str | None,
+        "filters": list[str] | None,
+        "pass": bool,
+    },
+)
+
+for _row_type in (GeneRow, VariantRow, StructuralVariantRow):
+    _row_type.__pydantic_config__ = ConfigDict(strict=True, extra="forbid")
+
+_ROW_VALIDATORS = {
+    row_type: TypeAdapter(row_type)
+    for row_type in (GeneRow, VariantRow, StructuralVariantRow)
 }
 
 
@@ -94,10 +111,34 @@ def make_client(api_url: str = API_URL, timeout: int = 60) -> Client:
     return Client(transport=transport, fetch_schema_from_transport=True)
 
 
-def _typed_frame(
-    rows: list[dict[str, Any]], schema: dict[str, pl.DataType]
-) -> pl.DataFrame:
-    return pl.DataFrame(rows, schema=schema)
+def _polars_type(annotation: Any) -> pl.DataType:
+    origin = get_origin(annotation)
+    if origin in (UnionType,):
+        annotation = next(arg for arg in get_args(annotation) if arg is not type(None))
+        origin = get_origin(annotation)
+    if origin is list:
+        return pl.List(_polars_type(get_args(annotation)[0]))
+    return {
+        str: pl.String,
+        int: pl.Int64,
+        float: pl.Float64,
+        bool: pl.Boolean,
+    }[annotation]
+
+
+def _polars_schema(row_type: type[TypedDict]) -> dict[str, pl.DataType]:
+    return {
+        name: _polars_type(annotation)
+        for name, annotation in get_type_hints(row_type).items()
+    }
+
+
+def _typed_frame(rows: list[dict[str, Any]], row_type: type[TypedDict]) -> pl.DataFrame:
+    return pl.DataFrame(rows, schema=_polars_schema(row_type))
+
+
+def _validate_row(row_type: type[TypedDict], row: dict[str, Any]) -> dict[str, Any]:
+    return _ROW_VALIDATORS[row_type].validate_python(row)
 
 
 def _execute(
@@ -119,7 +160,7 @@ def _fetch_gene(
     gene_id: str,
     config: GnomadGeneConfig,
     request_delay: float,
-) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str, Any]]]:
+) -> tuple[GeneRow, list[VariantRow], list[StructuralVariantRow]]:
     variables = {
         "geneId": gene_id,
         "referenceGenome": config.reference_genome,
@@ -129,16 +170,19 @@ def _fetch_gene(
         raise ValueError(f"gnomAD returned no gene for {gene_id}")
 
     constraint = gene_data.get("gnomad_constraint") or {}
-    gene_row = {
-        "gene_id": gene_data["gene_id"],
-        "symbol": gene_symbol,
-        "canonical_transcript_id": gene_data["canonical_transcript_id"],
-        "flags": gene_data.get("flags"),
-        "exp_syn": constraint.get("exp_syn"),
-        "obs_syn": constraint.get("obs_syn"),
-        "exp_mis": constraint.get("exp_mis"),
-        "obs_mis": constraint.get("obs_mis"),
-    }
+    gene_row = _validate_row(
+        GeneRow,
+        {
+            "gene_id": gene_data["gene_id"],
+            "symbol": gene_symbol,
+            "canonical_transcript_id": gene_data["canonical_transcript_id"],
+            "flags": gene_data.get("flags"),
+            "exp_syn": constraint.get("exp_syn"),
+            "obs_syn": constraint.get("obs_syn"),
+            "exp_mis": constraint.get("exp_mis"),
+            "obs_mis": constraint.get("obs_mis"),
+        },
+    )
     base_variables = {**variables, "datasetId": config.gnomad_dataset}
     variant_data = _execute(session, VARIANT_QUERY, base_variables, request_delay)[
         "gene"
@@ -146,7 +190,7 @@ def _fetch_gene(
     if variant_data is None:
         raise ValueError(f"gnomAD returned no variants result for {gene_id}")
 
-    variant_rows = []
+    variant_rows: list[VariantRow] = []
     for variant in variant_data.get("variants") or []:
         row = {
             "gene_id": gene_data["gene_id"],
@@ -175,7 +219,7 @@ def _fetch_gene(
             row[f"af_{source}"] = ac / an if an else None
             row[f"pass_{source}"] = bool(cohort) and not cohort.get("filters")
         row["pass"] = row["pass_exome"] or row["pass_genome"]
-        variant_rows.append(row)
+        variant_rows.append(_validate_row(VariantRow, row))
 
     sv_variables = {**variables, "datasetId": config.gnomad_sv_dataset}
     sv_data = _execute(session, STRUCTURAL_VARIANT_QUERY, sv_variables, request_delay)[
@@ -183,7 +227,7 @@ def _fetch_gene(
     ]
     if sv_data is None:
         raise ValueError(f"gnomAD returned no structural variants result for {gene_id}")
-    structural_variant_rows = []
+    structural_variant_rows: list[StructuralVariantRow] = []
     for variant in sv_data.get("structural_variants") or []:
         row = {
             "gene_id": gene_data["gene_id"],
@@ -191,14 +235,14 @@ def _fetch_gene(
             **variant,
         }
         row["pass"] = not row["filters"]
-        structural_variant_rows.append(row)
+        structural_variant_rows.append(_validate_row(StructuralVariantRow, row))
     return gene_row, variant_rows, structural_variant_rows
 
 
 def fetch_genes(
     config: GnomadConfig,
     *,
-    gene_symbols: Sequence[str] | None = None,
+    gene_ids: Sequence[str] | None = None,
     api_url: str = API_URL,
     request_delay: float = DEFAULT_REQUEST_DELAY,
 ) -> GnomadTables:
@@ -207,29 +251,24 @@ def fetch_genes(
     variant_rows: list[dict[str, Any]] = []
     structural_variant_rows: list[dict[str, Any]] = []
 
-    # TODO: delete the selective gene symbols. This is here for debugging to make quick calls
-    selected_gene_symbols = gene_symbols if gene_symbols is not None else config.genes
+    selected_gene_ids = gene_ids if gene_ids is not None else config.genes
     configured_genes = []
-    for gene_symbol in selected_gene_symbols:
+    for gene_id in selected_gene_ids:
         try:
-            gene_id = gene_to_ensembl[gene_symbol]["geneId"].split(".")[0]
+            gene_config = config.genes[gene_id]
         except KeyError as error:
-            raise ValueError(f"No Ensembl gene ID for {gene_symbol}") from error
-        try:
-            gene_config = config.genes[gene_symbol]
-        except KeyError as error:
-            raise ValueError(f"No gnomAD configuration for {gene_symbol}") from error
-        configured_genes.append((gene_symbol, gene_id, gene_config))
+            raise ValueError(f"No gnomAD configuration for {gene_id}") from error
+        configured_genes.append((gene_id, gene_config))
 
     if configured_genes:
         client = make_client(api_url)
         with client as session:
             if request_delay:
                 time.sleep(request_delay)
-            for gene_symbol, gene_id, gene_config in configured_genes:
+            for gene_id, gene_config in configured_genes:
                 gene_row, variants, structural_variants = _fetch_gene(
                     session,
-                    gene_symbol,
+                    gene_config.gene_symbol,
                     gene_id,
                     gene_config,
                     request_delay,
@@ -239,9 +278,7 @@ def fetch_genes(
                 structural_variant_rows.extend(structural_variants)
 
     return GnomadTables(
-        genes=_typed_frame(gene_rows, GENE_SCHEMA),
-        variants=_typed_frame(variant_rows, VARIANT_SCHEMA),
-        structural_variants=_typed_frame(
-            structural_variant_rows, STRUCTURAL_VARIANT_SCHEMA
-        ),
+        genes=_typed_frame(gene_rows, GeneRow),
+        variants=_typed_frame(variant_rows, VariantRow),
+        structural_variants=_typed_frame(structural_variant_rows, StructuralVariantRow),
     )

@@ -7,6 +7,7 @@ from pydantic import BaseModel
 
 
 class GnomadGeneConfig(BaseModel):
+    gene_symbol: str
     gnomad_dataset: str
     gnomad_sv_dataset: str
     reference_genome: str

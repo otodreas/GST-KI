@@ -40,3 +40,6 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.5",
 ]
+
+[tool.ty.src]  # for uvx ty check
+exclude = ["**/*.ipynb"]  # ty still checks this in my IDE

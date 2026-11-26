@@ -1,10 +1,26 @@
 # Instructions for coding agents
 
+## Code execution
+
+- Always execute in the terminal with `uv run ...` when applicable. Examples include
+  - `uv run main.py`
+  - `uv run pytest`
+  - `uv run ./refresh_gnomad_api_schema.sh`
+  - `uv run pre-commit install`
+
+## Logging
+Python logging is configured in [`__init__.py`](src/otodreas_gst_ki/__init__.py) and [`_logging.py`](src/otodreas_gst_ki/_logging.py) such that logs write to the filename set by an env variable. Ensure that you log useful information when writing Python code in the library.
+
+## Type checking
+- Use `uvx ty check` to execute type checking on Python code. There is currently no pre-commit hook configured with ty, so please run this manually when you change Python code. If I'm currently working on something manually, it might fail, which is fine, but code you write and commit should pass.
+  - Since notebooks are ignored for this project according to [`pyproject.toml`](pyproject.toml), I typically only check notebooks when I'm shipping them as deliverables to outsiders. For instance, `uvx ty check notebooks/global_gst_variability.ipynb` passes since that notebook was delivered to my supervisors. Apply the same philosophy when working with notebooks: only check those that are otherwise finished and ready to present to someone other than me.
+
 ## Style
 
 - Prefer polars to pandas
+- Typecast function arguments and returns
 - Prefer Pydantic BaseModel if using Pydantic
-- Prefer use of `.json`, `.graphql`, etc. files in data, config, etc. type directories inside [otodreas_gst_ki](src/otodreas_gst_ki/) instead of dumping that type if information in dictionaries or text strings in Python files. Import using `importlib`
+- Prefer use of `.json`, `.graphql`, etc. files in data, config, etc. type directories inside [`otodreas_gst_ki/`](src/otodreas_gst_ki/) instead of dumping that type if information in dictionaries or text strings in Python files. Import using `importlib`
 - Use modern gql syntax for variable assignment in queries
 ```py
 # from https://gql.readthedocs.io/en/stable/usage/variables.html
@@ -17,7 +33,6 @@ query = gql(
     }
 """
 )
-
 query.variable_values = {"code": "EU"}
 
 # Get name of continent with code "EU"
@@ -30,9 +45,10 @@ query.variable_values = {"code": "AF"}
 result = client.execute(query)
 print(result)
 ```
-- Use pathlib for filepaths instead of strings
+- When mentioning files in markdown, the display text should be wrapped in backticks and only reference the name of the file, not the parents. For instance, [`__init__.py`](src/otodreas_gst_ki/__init__.py). Directories should show a trailing slash [`otodreas_gst_ki/`](src/otodreas_gst_ki/). Check that the paths resolve so that the links are clickable.
+- Use pathlib for filepaths instead of strings, and prefer pathlib over os where their functionality overlaps
 
 ## Tests
 
-- One test file per file in [otodreas_gst_ki](src/otodreas_gst_ki/)
+- One test file per file in [`otodreas_gst_ki/`](src/otodreas_gst_ki/)
 - If tests are failing at the start of an agent session, don't attempt to fix them unless explicitly instructed. Failing tests can be left intentionally by me to remind me to return to a problem later. Only focus on tests relevant to the task or tests you've written in conjunction with the task

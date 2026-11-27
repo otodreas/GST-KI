@@ -46,9 +46,46 @@ result = client.execute(query)
 print(result)
 ```
 - When mentioning files in markdown, the display text should be wrapped in backticks and only reference the name of the file, not the parents. For instance, [`__init__.py`](src/otodreas_gst_ki/__init__.py). Directories should show a trailing slash [`otodreas_gst_ki/`](src/otodreas_gst_ki/). Check that the paths resolve so that the links are clickable.
-- Use pathlib for filepaths instead of strings, and prefer pathlib over os where their functionality overlaps
+- Use pathlib for filepaths instead of strings, and prefer pathlib over os where their functionality overlaps. Compatibility with Windows is important.
 
 ## Tests
 
 - One test file per file in [`otodreas_gst_ki/`](src/otodreas_gst_ki/)
 - If tests are failing at the start of an agent session, don't attempt to fix them unless explicitly instructed. Failing tests can be left intentionally by me to remind me to return to a problem later. Only focus on tests relevant to the task or tests you've written in conjunction with the task
+
+## Documentation
+
+- Only write docstrings if explicitly asked to write them for a given function. Otherwise, avoid writing docstrings.
+- I may ask you to produce a multi-line docstring for an outward-facing function. If I do, the focus is to write a clear description of a function in the NumPy style:
+```py
+def load_gnomad_config(fp: Path | str) -> GnomadConfig:
+    """
+    Load a JSON or JSONC file, validate it against the gnomAD config models,
+    and return a GnomadConfig object.
+
+    Parameters
+    ----------
+    fp : Path, str
+        Path to the config file. Relative paths are resolved from the current
+        working directory.
+
+    Returns
+    -------
+    GnomadConfig
+        The validated configuration, including the resolved source path.
+
+    Raises
+    ------
+    FileNotFoundError
+        If the config file does not exist.
+    ValueError
+        If the file extension is not JSON or JSONC.
+    ConfigError
+        If the file contains invalid JSON5 or fails model validation.
+    """
+```
+- Don't write docstrings by default. When you do write them, use NumPy style. You can check your work with the command below, since bad docstrings get caught by the numpydoc pre-commit hook:
+
+```sh
+uv run numpydoc lint <file>
+```

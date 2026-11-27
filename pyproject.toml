@@ -43,3 +43,10 @@ dev = [
 
 [tool.ty.src]  # for uvx ty check
 exclude = ["**/*.ipynb"]  # ty still checks this in my IDE
+
+[tool.ruff.lint]
+extend-select = ["D"]
+ignore = ["D1"]  # missing docstrings are allowed
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"

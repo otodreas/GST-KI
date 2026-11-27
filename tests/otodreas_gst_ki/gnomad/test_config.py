@@ -1,10 +1,21 @@
-from otodreas_gst_ki.gnomad.config import GNOMAD_CONFIG, GnomadConfig
+from pathlib import Path
+
+import pytest
+
+from otodreas_gst_ki.gnomad.config import ConfigError, GnomadConfig, load_gnomad_config
+
+FIXTURE_DIR = Path(__file__).parents[2] / "data" / "gnomad"
 
 
 def test_loads_typed_gene_config():
-    assert isinstance(GNOMAD_CONFIG, GnomadConfig)
-    assert GNOMAD_CONFIG.genes["ENSG00000184674"].gene_symbol == "GSTT1"
-    assert GNOMAD_CONFIG.genes["ENSG00000184674"].gnomad_dataset == "gnomad_r2_1"
-    assert GNOMAD_CONFIG.genes["ENSG00000184674"].gnomad_sv_dataset == "gnomad_sv_r2_1"
-    assert GNOMAD_CONFIG.genes["ENSG00000184674"].reference_genome == "GRCh37"
-    assert GNOMAD_CONFIG.genes["ENSG00000148834"].gnomad_dataset == "gnomad_r4"
+    config = load_gnomad_config(FIXTURE_DIR / "fetch_gnomad_test.jsonc")
+    assert isinstance(config, GnomadConfig)
+    assert config.genes["ENSG00000184673"].gene_symbol == "GSTT1"
+    assert config.genes["ENSG00000184674"].gnomad_dataset == "gnomad_r2_1"
+    assert config.genes["ENSG00000184674"].gnomad_sv_dataset == "gnomad_sv_r2_1"
+    assert config.genes["ENSG00000184674"].reference_genome == "GRCh37"
+
+
+def test_bad_config():
+    with pytest.raises(ConfigError):
+        load_gnomad_config(FIXTURE_DIR / "fetch_gnomad_test_bad.jsonc")

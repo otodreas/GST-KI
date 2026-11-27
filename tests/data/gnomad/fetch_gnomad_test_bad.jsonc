@@ -1,0 +1,11 @@
+{
+  "ENSG00000184674": {
+    "gnomad_dataset": 3, // bad type
+    "gnomad_sv_dataset": "gnomad_sv_r2_1", // GSTT1 is not present in gnomAD v4.
+    "reference_genome": "GRCh37"
+  },
+  "ENSG00000184673": {  // missing mandatory field
+    "gene_symbol": "GSTT1",
+    "reference_genome": "GRCh37"
+  }
+}

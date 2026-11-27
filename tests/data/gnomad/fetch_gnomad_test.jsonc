@@ -1,0 +1,12 @@
+{
+  "ENSG00000184674": {
+    "gnomad_dataset": "gnomad_r2_1",
+    "gnomad_sv_dataset": "gnomad_sv_r2_1", // GSTT1 is not present in gnomAD v4.
+    "reference_genome": "GRCh37"
+  },
+  "ENSG00000184673": {  // mismatched gene id and symbol
+    "gene_symbol": "GSTT1",
+    "gnomad_dataset": "gnomad_r2_1",
+    "reference_genome": "GRCh37"
+  }
+}

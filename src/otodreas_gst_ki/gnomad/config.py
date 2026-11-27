@@ -38,7 +38,7 @@ def load_gnomad_config(fp: Path | str) -> GnomadConfig:
     Load and validate a JSON or JSONC gnomAD config file.
 
     Parameters
-    ----------
+    ----  ------
     fp : Path, str
         Path to the config file. Relative paths are resolved from the current
         working directory.

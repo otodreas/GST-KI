@@ -34,6 +34,29 @@ class GnomadConfig(BaseModel):
 
 
 def load_gnomad_config(fp: Path | str) -> GnomadConfig:
+    """
+    Load and validate a JSON or JSONC gnomAD config file.
+
+    Parameters
+    ----------
+    fp : Path, str
+        Path to the config file. Relative paths are resolved from the current
+        working directory.
+
+    Returns
+    -------
+    GnomadConfig
+        The validated configuration, including the resolved source path.
+
+    Raises
+    ------
+    FileNotFoundError
+        If the config file does not exist.
+    ValueError
+        If the file extension is not JSON or JSONC.
+    ConfigError
+        If the file contains invalid JSON5 or fails model validation.
+    """
     fp = Path(fp)
 
     if log_file := os.environ.get("LOG_FILE"):

@@ -36,6 +36,7 @@ dev = [
     "jupyterlab>=4.6.6",
     "nbstripout>=0.9.1",
     "notebook>=7.6.5",
+    "numpydoc>=1.11.0",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
     "ruff>=0.17.5",
@@ -44,9 +45,6 @@ dev = [
 [tool.ty.src]  # for uvx ty check
 exclude = ["**/*.ipynb"]  # ty still checks this in my IDE
 
-[tool.ruff.lint]
-extend-select = ["D"]
-ignore = ["D1"]  # missing docstrings are allowed
-
-[tool.ruff.lint.pydocstyle]
-convention = "numpy"
+[tool.numpydoc_validation]
+# Run all checks EXCEPT the ones listed after "all"
+checks = ["all", "ES01", "SA01", "EX01", "GL08"]

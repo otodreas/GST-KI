@@ -8,6 +8,14 @@ repos:
     - id: ruff-format
       types_or: [ python, pyi ]
 
+- repo: local
+  hooks:
+    - id: numpydoc
+      name: numpydoc
+      entry: uv run numpydoc lint
+      language: system
+      types: [python]
+      files: ^src/
 
 # - repo: https://github.com/kynan/nbstripout
 #   rev: 0.9.1

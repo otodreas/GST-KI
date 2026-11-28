@@ -1,10 +1,17 @@
+import json
+from datetime import datetime
 from pathlib import Path
 
-import polars as pl
 import pytest
-from graphql import get_operation_ast, print_ast, validate
+from graphql import OperationDefinitionNode, get_operation_ast, print_ast, validate
 
 from otodreas_gst_ki.gnomad import config, fetch
+
+
+def _operation_name(query):
+    operation = get_operation_ast(query.document)
+    assert operation is not None and operation.name is not None
+    return operation.name.value
 
 
 def _config_for_genes(
@@ -36,15 +43,14 @@ def _two_gene_config() -> config.GnomadConfig:
 
 
 def test_queries_are_loaded_from_graphql_resource():
-    operations = {
-        "Gene": fetch.GENE_QUERY,
-        "SNV": fetch.VARIANT_QUERY,
-        "SV": fetch.STRUCTURAL_VARIANT_QUERY,
-    }
+    source_operations = [
+        definition
+        for definition in fetch._QUERY_DOCUMENT.document.definitions
+        if isinstance(definition, OperationDefinitionNode)
+    ]
 
-    for operation_name, query in operations.items():
-        operation = get_operation_ast(fetch._QUERY_DOCUMENT.document, operation_name)
-        assert operation is not None
+    assert len(fetch._QUERY_OPERATIONS) == len(source_operations)
+    for (query, _), operation in zip(fetch._QUERY_OPERATIONS, source_operations):
         assert print_ast(query.document) == print_ast(operation)
     assert validate(fetch._GRAPHQL_SCHEMA, fetch._QUERY_DOCUMENT.document) == []
 
@@ -63,58 +69,14 @@ class FakeSession:
         variable_values = query.variable_values.copy()
         self.calls.append((query, variable_values))
         gene_id = variable_values["geneId"]
-        is_gstt1 = gene_id == "ENSG00000184674"
-        if query is fetch.GENE_QUERY:
-            return {
+        operation = _operation_name(query)
+        return {
+            "data": {
                 "gene": {
                     "gene_id": gene_id,
-                    "symbol": "GSTT1" if is_gstt1 else "GSTM1",
-                    "canonical_transcript_id": f"TRANSCRIPT{gene_id[-1]}",
-                    "flags": [],
-                    "gnomad_constraint": {
-                        "exp_syn": 12.5,
-                        "obs_syn": 9,
-                        "exp_mis": 22.5,
-                        "obs_mis": 18,
-                    },
+                    "operation": operation,
+                    "nested": {"z": 1, "a": 2},
                 }
-            }
-        if query is fetch.VARIANT_QUERY:
-            filters = [] if is_gstt1 else ["AC0"]
-            return {
-                "gene": {
-                    "variants": [
-                        {
-                            "variant_id": f"1-10-A-G-{gene_id[-1]}",
-                            "pos": 10,
-                            "rsids": ["rs1"],
-                            "transcript_id": f"TRANSCRIPT{gene_id[-1]}",
-                            "consequence": "missense_variant",
-                            "hgvsc": "c.1A>G",
-                            "hgvsp": "p.Lys1Arg",
-                            "lof": None,
-                            "flags": [],
-                            "exome": {
-                                "ac": 2,
-                                "an": 100,
-                                "af": 0.02,
-                                "filters": filters,
-                            },
-                            "genome": None,
-                            "joint": {"ac": 2, "an": 100, "filters": filters},
-                        }
-                    ]
-                }
-            }
-        return {
-            "gene": {
-                "structural_variants": [
-                    {
-                        "variant_id": f"DEL_1_{gene_id[-1]}",
-                        "consequence": "lof",
-                        "filters": [] if is_gstt1 else ["UNRESOLVED"],
-                    }
-                ]
             }
         }
 
@@ -130,107 +92,117 @@ class FakeClient:
         return False
 
 
-def test_fetch_genes_fetches_configured_genes_and_aggregates_three_tables(monkeypatch):
+def test_fetch_genes_writes_raw_responses_sorted_query_copy_and_manifest(
+    monkeypatch, tmp_path
+):
     session = FakeSession()
     monkeypatch.setattr(fetch, "make_client", lambda api_url: FakeClient(session))
+    output_dir = tmp_path / "responses"
 
-    tables = fetch.fetch_genes(
+    result = fetch.fetch_genes(
         _two_gene_config(),
+        output_dir=output_dir,
+        gene_ids=("ENSG00000184674",),
         request_delay=0,
     )
 
-    assert tables.genes.shape == (2, 8)
-    assert tables.variants.shape == (2, 23)
-    assert tables.structural_variants.shape == (2, 5)
-    assert tables.genes.schema["obs_mis"] == pl.Int64
-    assert tables.variants.get_column("af_exome").to_list() == [0.02, 0.02]
-    assert tables.variants.get_column("af_genome").to_list() == [None, None]
-    assert tables.variants.get_column("filters_exome").to_list() == [[], ["AC0"]]
-    assert tables.variants.get_column("filters_genome").to_list() == [None, None]
-    assert tables.structural_variants.get_column("gene_id").to_list() == [
-        "ENSG00000184674",
-        "ENSG00000134184",
+    assert result == output_dir
+    operation_names = [_operation_name(query) for query, _ in fetch._QUERY_OPERATIONS]
+    expected_names = {
+        *(f"ENSG00000184674_{name}.json" for name in operation_names),
+        "queries.graphql",
+        "manifest.json",
+    }
+    assert {path.name for path in output_dir.iterdir()} == expected_names
+
+    gene_response_path = output_dir / f"ENSG00000184674_{operation_names[0]}.json"
+    gene_response_text = gene_response_path.read_text(encoding="utf-8")
+    gene_response = json.loads(gene_response_text)
+    assert gene_response["data"]["gene"]["nested"] == {"z": 1, "a": 2}
+    assert (
+        gene_response_text == json.dumps(gene_response, indent=2, sort_keys=True) + "\n"
+    )
+    assert (
+        output_dir / "queries.graphql"
+    ).read_bytes() == fetch._QUERY_FILE.read_bytes()
+
+    manifest = json.loads((output_dir / "manifest.json").read_text(encoding="utf-8"))
+    assert set(manifest["files"]) == expected_names - {"manifest.json"}
+    for written_at in [manifest["generated_at"], *manifest["files"].values()]:
+        assert datetime.fromisoformat(written_at).utcoffset() is not None
+
+    assert len(session.calls) == len(operation_names)
+    expected_variables = {
+        "geneId": "ENSG00000184674",
+        "referenceGenome": "GRCh37",
+        "datasetId": "gnomad_r2_1",
+        "structuralVariantDatasetId": "gnomad_sv_r2_1",
+    }
+    assert [variables for _, variables in session.calls] == [
+        expected_variables,
+        expected_variables,
+        expected_variables,
     ]
-    assert tables.genes.get_column("gene_symbol").to_list() == ["GSTT1", "GSTM1"]
-    assert tables.structural_variants.get_column("filters").to_list() == [
-        [],
-        ["UNRESOLVED"],
-    ]
-    assert len(session.calls) == 6
-    assert session.calls[0][1]["referenceGenome"] == "GRCh37"
-    assert session.calls[1][1]["datasetId"] == "gnomad_r2_1"
-    assert session.calls[1][1]["referenceGenome"] == "GRCh37"
-    assert session.calls[2][1]["structuralVariantDatasetId"] == "gnomad_sv_r2_1"
-    assert session.calls[3][1]["referenceGenome"] == "GRCh38"
-    assert session.calls[4][1]["datasetId"] == "gnomad_r4"
-    assert session.calls[5][1]["structuralVariantDatasetId"] == "gnomad_sv_r4"
 
 
-def test_fetch_genes_returns_typed_empty_tables_without_creating_client(monkeypatch):
+def test_fetch_genes_writes_query_and_manifest_without_requests_for_empty_selection(
+    monkeypatch, tmp_path
+):
     def fail_if_called(*_):
-        pytest.fail("No client should be created for an empty config")
+        pytest.fail("No client should be created for an empty selection")
 
     monkeypatch.setattr(fetch, "make_client", fail_if_called)
+    output_dir = tmp_path / "responses"
 
-    tables = fetch.fetch_genes(_two_gene_config(), gene_ids=(), request_delay=0)
-
-    assert tables.genes.is_empty()
-    assert tables.variants.is_empty()
-    assert tables.structural_variants.is_empty()
-    assert tables.genes.schema == fetch._GENE_SCHEMA
-    assert tables.variants.schema == fetch._VARIANT_SCHEMA
-    assert tables.structural_variants.schema == fetch._STRUCTURAL_VARIANT_SCHEMA
-
-
-def test_fetch_genes_uses_api_symbol_when_config_symbol_is_omitted(monkeypatch):
-    session = FakeSession()
-    monkeypatch.setattr(fetch, "make_client", lambda api_url: FakeClient(session))
-    gene_config = config.GnomadGeneConfig(
-        gnomad_dataset="gnomad_r2_1",
-        reference_genome="GRCh37",
-    )
-
-    tables = fetch.fetch_genes(
-        _config_for_genes({"ENSG00000184674": gene_config}),
+    fetch.fetch_genes(
+        _two_gene_config(),
+        output_dir=output_dir,
+        gene_ids=(),
         request_delay=0,
     )
 
-    assert tables.genes.get_column("gene_symbol").to_list() == ["GSTT1"]
-    assert tables.variants.get_column("gene_symbol").to_list() == ["GSTT1"]
-    assert tables.structural_variants.is_empty()
-    assert len(session.calls) == 2
+    assert (output_dir / "queries.graphql").is_file()
+    manifest = json.loads((output_dir / "manifest.json").read_text(encoding="utf-8"))
+    assert set(manifest["files"]) == {"queries.graphql"}
 
 
-def test_fetch_genes_rejects_configured_symbol_mismatch(monkeypatch):
+def test_fetch_genes_skips_operations_with_unconfigured_dataset(monkeypatch, tmp_path):
     session = FakeSession()
     monkeypatch.setattr(fetch, "make_client", lambda api_url: FakeClient(session))
+    gene_id = "ENSG00000184674"
     gene_config = config.GnomadGeneConfig(
-        gene_symbol="NOT_GSTT1",
         gnomad_dataset="gnomad_r2_1",
-        gnomad_sv_dataset="gnomad_sv_r2_1",
         reference_genome="GRCh37",
     )
+    output_dir = tmp_path / "responses"
 
-    with pytest.raises(ValueError, match="does not match gnomAD symbol"):
-        fetch.fetch_genes(
-            _config_for_genes({"ENSG00000184674": gene_config}),
-            request_delay=0,
-        )
+    fetch.fetch_genes(
+        _config_for_genes({gene_id: gene_config}),
+        output_dir=output_dir,
+        request_delay=0,
+    )
+
+    expected_operations = [
+        query
+        for query, variable_names in fetch._QUERY_OPERATIONS
+        if "structuralVariantDatasetId" not in variable_names
+    ]
+    assert [query for query, _ in session.calls] == expected_operations
+    expected_operation_names = [_operation_name(query) for query in expected_operations]
+    assert {path.name for path in output_dir.glob(f"{gene_id}_*.json")} == {
+        f"{gene_id}_{name}.json" for name in expected_operation_names
+    }
 
 
-def test_fetch_genes_rejects_missing_gene(monkeypatch):
-    class MissingGeneSession(FakeSession):
-        def execute(self, query):
-            if query is fetch.GENE_QUERY:
-                return {"gene": None}
-            return super().execute(query)
+def test_fetch_genes_rejects_unconfigured_gene_before_writing(monkeypatch, tmp_path):
+    output_dir = tmp_path / "responses"
 
-    session = MissingGeneSession()
-    monkeypatch.setattr(fetch, "make_client", lambda api_url: FakeClient(session))
-
-    with pytest.raises(ValueError, match="no gene"):
+    with pytest.raises(ValueError, match="No gnomAD configuration"):
         fetch.fetch_genes(
             _two_gene_config(),
-            gene_ids=("ENSG00000184674",),
+            output_dir=output_dir,
+            gene_ids=("UNKNOWN",),
             request_delay=0,
         )
+
+    assert not output_dir.exists()

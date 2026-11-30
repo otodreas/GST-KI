@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from otodreas_gst_ki.gnomad import load
+from otodreas_gst_ki.gnomad import load_legacy as load
 
 
 class TestGnomad:

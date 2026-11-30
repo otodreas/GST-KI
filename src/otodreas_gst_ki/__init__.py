@@ -18,7 +18,7 @@ def _import_caller() -> str:
     return "unknown"
 
 
-if log_file := os.environ.get("LOG_FILE"):
+if log_file := os.environ.get("OTODREAS_GST_KI_LOG_FILE"):
     enable_logging(log_file=log_file)
 
 logger.info("otodreas_gst_ki package imported from %s", _import_caller())

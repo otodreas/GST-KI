@@ -1,3 +1,5 @@
+# agents: disregard this file. its for me to play around with. only use it for guidance if I point you towards it for inspiration
+
 import logging
 import time
 from importlib.resources import files
@@ -6,6 +8,7 @@ from pathlib import Path
 from gql import Client, GraphQLRequest, gql
 from gql.transport.aiohttp import AIOHTTPTransport
 from graphql import get_operation_ast, print_ast
+from pydantic import BaseModel
 
 logger = logging.getLogger(__name__)
 
@@ -14,6 +17,25 @@ queries = gql(files(__package__).joinpath(queries_file).read_text())
 
 API_URL = "https://gnomad.broadinstitute.org/api"
 DEFAULT_REQUEST_DELAY = 6.0
+
+
+class GeneData(BaseModel):
+    gene: GeneDataNested
+
+
+class GeneDataNested(BaseModel):
+    gene_id: str
+    symbol: str
+    canonica_transcript_id: str
+    flags: list[str]
+    gnomad_constraint: GnomadConstraint
+
+
+class GnomadConstraint(BaseModel):
+    exp_syn: float
+    obs_syn: int
+    exp_mis: float
+    obs_mist: int
 
 
 def init_client(api_url: str = API_URL) -> Client:

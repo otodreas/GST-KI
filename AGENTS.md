@@ -8,6 +8,10 @@
   - `uv run ./refresh_gnomad_api_schema.sh`
   - `uv run pre-commit install`
 
+## File modification
+- **Always** ask before modifying, overwriting or deleting an existing file that git doesn't track, unless you created it during this task. To check, run `git ls-files --error-unmatch -- <path>`. A non-zero exit means git isn't tracking it (this includes ignored files).
+  - Exception: the log file at the path in `$OTODREAS_GST_KI_LOG_FILE`. You may read it, and you may run code in development environments that appends to it. Don't edit, truncate or delete it, and don't set or change `OTODREAS_GST_KI_LOG_FILE`, without asking.
+
 ## Logging
 Python logging is configured in [`__init__.py`](src/otodreas_gst_ki/__init__.py) and [`_logging.py`](src/otodreas_gst_ki/_logging.py) such that logs write to the filename set by an env variable. Ensure that you log useful information when writing Python code in the library.
 

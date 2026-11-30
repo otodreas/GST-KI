@@ -40,6 +40,14 @@ cd GST-KI
 uv sync --locked
 ```
 
+### Logging
+
+To enable logging, set an environment variable to `OTODREAS_GST_KI_LOG_FILE` with the path to a log file relative to the repo root, for example:
+
+```sh
+export export OTODREAS_GST_KI_LOG_FILE="logs/gst_ki.log"
+```
+
 ### Run notebooks
 
 To edit and run Jupyter notebooks, either open them in your IDE or run

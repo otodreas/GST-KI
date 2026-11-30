@@ -42,10 +42,18 @@ uv sync --locked
 
 ### Logging
 
-To enable logging, set an environment variable to `OTODREAS_GST_KI_LOG_FILE` with the path to a log file relative to the repo root, for example:
+To append package logs to a file, set `OTODREAS_GST_KI_LOG_FILE` to a path relative to the repo root:
 
 ```sh
-export export OTODREAS_GST_KI_LOG_FILE="logs/gst_ki.log"
+export OTODREAS_GST_KI_LOG_FILE="logs/gst_ki.log"
+```
+
+In a Jupyter notebook, enable a live log stream in a setup cell:
+
+```py
+from otodreas_gst_ki import enable_logging
+
+enable_logging(stream=True)
 ```
 
 ### Run notebooks

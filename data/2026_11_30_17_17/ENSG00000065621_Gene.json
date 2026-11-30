@@ -1,0 +1,14 @@
+{
+  "gene": {
+    "canonical_transcript_id": "ENST00000338595",
+    "flags": [],
+    "gene_id": "ENSG00000065621",
+    "gnomad_constraint": {
+      "exp_mis": 297.80761932735356,
+      "exp_syn": 110.98155354419539,
+      "obs_mis": 298,
+      "obs_syn": 109
+    },
+    "symbol": "GSTO2"
+  }
+}

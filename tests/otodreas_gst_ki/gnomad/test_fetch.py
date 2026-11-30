@@ -1,4 +1,5 @@
 import json
+import logging
 from datetime import datetime
 from pathlib import Path
 
@@ -92,9 +93,7 @@ class FakeClient:
         return False
 
 
-def test_fetch_genes_writes_raw_responses_sorted_query_copy_and_manifest(
-    monkeypatch, tmp_path
-):
+def test_fetch_genes_writes_raw_responses_and_graphql_copies(monkeypatch, tmp_path):
     session = FakeSession()
     monkeypatch.setattr(fetch, "make_client", lambda api_url: FakeClient(session))
     output_dir = tmp_path / "responses"
@@ -106,30 +105,28 @@ def test_fetch_genes_writes_raw_responses_sorted_query_copy_and_manifest(
         request_delay=0,
     )
 
-    assert result == output_dir
+    assert result.parent == output_dir
+    datetime.strptime(result.name, "%Y_%m_%d_%H_%M")
     operation_names = [_operation_name(query) for query, _ in fetch._QUERY_OPERATIONS]
     expected_names = {
         *(f"ENSG00000184674_{name}.json" for name in operation_names),
         "queries.graphql",
-        "manifest.json",
+        "schema.graphql",
     }
-    assert {path.name for path in output_dir.iterdir()} == expected_names
+    assert {path.name for path in result.iterdir()} == expected_names
+    assert list(output_dir.iterdir()) == [result]
 
-    gene_response_path = output_dir / f"ENSG00000184674_{operation_names[0]}.json"
+    gene_response_path = result / f"ENSG00000184674_{operation_names[0]}.json"
     gene_response_text = gene_response_path.read_text(encoding="utf-8")
     gene_response = json.loads(gene_response_text)
     assert gene_response["data"]["gene"]["nested"] == {"z": 1, "a": 2}
     assert (
         gene_response_text == json.dumps(gene_response, indent=2, sort_keys=True) + "\n"
     )
-    assert (
-        output_dir / "queries.graphql"
-    ).read_bytes() == fetch._QUERY_FILE.read_bytes()
+    assert (result / "queries.graphql").read_bytes() == fetch._QUERY_FILE.read_bytes()
+    assert (result / "schema.graphql").read_bytes() == fetch._SCHEMA_FILE.read_bytes()
 
-    manifest = json.loads((output_dir / "manifest.json").read_text(encoding="utf-8"))
-    assert set(manifest["files"]) == expected_names - {"manifest.json"}
-    for written_at in [manifest["generated_at"], *manifest["files"].values()]:
-        assert datetime.fromisoformat(written_at).utcoffset() is not None
+    assert not (result / "manifest.json").exists()
 
     assert len(session.calls) == len(operation_names)
     expected_variables = {
@@ -145,7 +142,82 @@ def test_fetch_genes_writes_raw_responses_sorted_query_copy_and_manifest(
     ]
 
 
-def test_fetch_genes_writes_query_and_manifest_without_requests_for_empty_selection(
+def test_fetch_genes_logs_each_graphql_request(monkeypatch, tmp_path, caplog):
+    session = FakeSession()
+    monkeypatch.setattr(fetch, "make_client", lambda api_url: FakeClient(session))
+    gene_id = "ENSG00000184674"
+
+    with caplog.at_level(logging.INFO, logger="otodreas_gst_ki.gnomad.fetch"):
+        fetch.fetch_genes(
+            _two_gene_config(),
+            output_dir=tmp_path / "responses",
+            gene_ids=(gene_id,),
+            request_delay=0,
+        )
+
+    messages = [
+        record.getMessage()
+        for record in caplog.records
+        if record.name == "otodreas_gst_ki.gnomad.fetch"
+    ]
+    started = [message for message in messages if "GraphQL request started" in message]
+    finished = [
+        message for message in messages if "GraphQL request finished" in message
+    ]
+    operation_names = [_operation_name(query) for query, _ in session.calls]
+
+    assert len(started) == len(session.calls)
+    assert len(finished) == len(session.calls)
+    for operation_name in operation_names:
+        assert any(
+            f"gene_id={gene_id} operation={operation_name}" in message
+            for message in started
+        )
+        assert any(
+            f"gene_id={gene_id} operation={operation_name} status=succeeded" in message
+            for message in finished
+        )
+
+
+def test_fetch_genes_logs_failed_request(monkeypatch, tmp_path, caplog):
+    class TimeoutSession(FakeSession):
+        def execute(self, query):
+            raise TimeoutError("simulated timeout")
+
+    session = TimeoutSession()
+    monkeypatch.setattr(fetch, "make_client", lambda api_url: FakeClient(session))
+    gene_id = "ENSG00000184674"
+    operation_name = _operation_name(fetch._QUERY_OPERATIONS[0][0])
+
+    with (
+        caplog.at_level(logging.INFO, logger="otodreas_gst_ki.gnomad.fetch"),
+        pytest.raises(TimeoutError, match="simulated timeout"),
+    ):
+        fetch.fetch_genes(
+            _two_gene_config(),
+            output_dir=tmp_path / "responses",
+            gene_ids=(gene_id,),
+            request_delay=0,
+        )
+
+    messages = [
+        record.getMessage()
+        for record in caplog.records
+        if record.name == "otodreas_gst_ki.gnomad.fetch"
+    ]
+    assert any(
+        f"gene_id={gene_id} operation={operation_name}" in message
+        and "GraphQL request started" in message
+        for message in messages
+    )
+    assert any(
+        f"gene_id={gene_id} operation={operation_name} status=failed" in message
+        and "elapsed_seconds=" in message
+        for message in messages
+    )
+
+
+def test_fetch_genes_writes_graphql_files_without_requests_for_empty_selection(
     monkeypatch, tmp_path
 ):
     def fail_if_called(*_):
@@ -154,16 +226,19 @@ def test_fetch_genes_writes_query_and_manifest_without_requests_for_empty_select
     monkeypatch.setattr(fetch, "make_client", fail_if_called)
     output_dir = tmp_path / "responses"
 
-    fetch.fetch_genes(
+    result = fetch.fetch_genes(
         _two_gene_config(),
         output_dir=output_dir,
         gene_ids=(),
         request_delay=0,
     )
 
-    assert (output_dir / "queries.graphql").is_file()
-    manifest = json.loads((output_dir / "manifest.json").read_text(encoding="utf-8"))
-    assert set(manifest["files"]) == {"queries.graphql"}
+    assert (result / "queries.graphql").is_file()
+    assert (result / "schema.graphql").is_file()
+    assert {path.name for path in result.iterdir()} == {
+        "queries.graphql",
+        "schema.graphql",
+    }
 
 
 def test_fetch_genes_skips_operations_with_unconfigured_dataset(monkeypatch, tmp_path):
@@ -176,7 +251,7 @@ def test_fetch_genes_skips_operations_with_unconfigured_dataset(monkeypatch, tmp
     )
     output_dir = tmp_path / "responses"
 
-    fetch.fetch_genes(
+    result = fetch.fetch_genes(
         _config_for_genes({gene_id: gene_config}),
         output_dir=output_dir,
         request_delay=0,
@@ -189,9 +264,36 @@ def test_fetch_genes_skips_operations_with_unconfigured_dataset(monkeypatch, tmp
     ]
     assert [query for query, _ in session.calls] == expected_operations
     expected_operation_names = [_operation_name(query) for query in expected_operations]
-    assert {path.name for path in output_dir.glob(f"{gene_id}_*.json")} == {
+    assert {path.name for path in result.glob(f"{gene_id}_*.json")} == {
         f"{gene_id}_{name}.json" for name in expected_operation_names
     }
+
+
+def test_fetch_genes_fails_if_timestamped_directory_already_exists(
+    monkeypatch, tmp_path
+):
+    class FixedDatetime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2026, 1, 2, 3, 4)
+
+    monkeypatch.setattr(fetch, "datetime", FixedDatetime)
+    output_dir = tmp_path / "responses"
+    config_for_empty_selection = _two_gene_config()
+
+    fetch.fetch_genes(
+        config_for_empty_selection,
+        output_dir=output_dir,
+        gene_ids=(),
+        request_delay=0,
+    )
+    with pytest.raises(FileExistsError):
+        fetch.fetch_genes(
+            config_for_empty_selection,
+            output_dir=output_dir,
+            gene_ids=(),
+            request_delay=0,
+        )
 
 
 def test_fetch_genes_rejects_unconfigured_gene_before_writing(monkeypatch, tmp_path):

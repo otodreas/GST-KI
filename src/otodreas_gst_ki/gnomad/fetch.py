@@ -4,7 +4,7 @@ import json
 import logging
 import time
 from collections.abc import Sequence
-from datetime import UTC, datetime
+from datetime import datetime
 from importlib.resources import files
 from pathlib import Path
 from typing import Any
@@ -27,9 +27,8 @@ API_URL = "https://gnomad.broadinstitute.org/api"
 DEFAULT_REQUEST_DELAY = 6.0
 
 _QUERY_FILE = files(__package__).joinpath("gnomad_api/queries.graphql")
-_GRAPHQL_SCHEMA = build_schema(
-    files(__package__).joinpath("gnomad_api/schema.graphql").read_text()
-)
+_SCHEMA_FILE = files(__package__).joinpath("gnomad_api/schema.graphql")
+_GRAPHQL_SCHEMA = build_schema(_SCHEMA_FILE.read_text())
 _QUERY_DOCUMENT = gql(_QUERY_FILE.read_text())
 
 
@@ -67,14 +66,37 @@ def _execute(
     request_delay: float,
 ) -> dict[str, Any]:
     query.variable_values = variables
-    result = session.execute(query)
+    operation = get_operation_ast(query.document)
+    operation_name = (
+        operation.name.value
+        if operation is not None and operation.name is not None
+        else "unnamed"
+    )
+    gene_id = variables.get("geneId", "unknown")
+    started_at = time.monotonic()
+    request_succeeded = False
+    logger.info(
+        "GraphQL request started: gene_id=%s operation=%s",
+        gene_id,
+        operation_name,
+    )
+    try:
+        result = session.execute(query)
+        request_succeeded = True
+    finally:
+        logger.info(
+            "GraphQL request finished: gene_id=%s operation=%s status=%s "
+            "elapsed_seconds=%.2f",
+            gene_id,
+            operation_name,
+            "succeeded" if request_succeeded else "failed",
+            time.monotonic() - started_at,
+        )
+
     if request_delay:
         time.sleep(request_delay)
+
     return result
-
-
-def _timestamp() -> str:
-    return datetime.now(UTC).isoformat().replace("+00:00", "Z")
 
 
 def _write_response(
@@ -82,7 +104,6 @@ def _write_response(
     gene_id: str,
     query: Any,
     response: dict[str, Any],
-    manifest_files: dict[str, str],
 ) -> None:
     operation = get_operation_ast(query.document)
     if operation is None or operation.name is None:
@@ -94,7 +115,6 @@ def _write_response(
         json.dumps(response, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
     )
-    manifest_files[filename] = _timestamp()
 
 
 def _fetch_gene(
@@ -103,7 +123,6 @@ def _fetch_gene(
     config: GnomadGeneConfig,
     request_delay: float,
     output_dir: Path,
-    manifest_files: dict[str, str],
 ) -> None:
     variables = {
         "geneId": gene_id,
@@ -122,7 +141,6 @@ def _fetch_gene(
             gene_id,
             query,
             _execute(session, query, variables, request_delay),
-            manifest_files,
         )
 
 
@@ -146,11 +164,14 @@ def fetch_genes(
             ) from error
         configured_genes.append((gene_id, gene_config))
 
-    output_path = Path(output_dir)
-    output_path.mkdir(parents=True, exist_ok=True)
+    output_parent = Path(output_dir)
+    output_parent.mkdir(parents=True, exist_ok=True)
+    output_path = output_parent / datetime.now().strftime("%Y_%m_%d_%H_%M")
+    output_path.mkdir()
     query_path = output_path / "queries.graphql"
     query_path.write_bytes(_QUERY_FILE.read_bytes())
-    manifest_files = {"queries.graphql": _timestamp()}
+    schema_path = output_path / "schema.graphql"
+    schema_path.write_bytes(_SCHEMA_FILE.read_bytes())
 
     logger.info(
         "Fetching %d configured genes from gnomAD into %s",
@@ -169,16 +190,7 @@ def fetch_genes(
                     gene_config,
                     request_delay,
                     output_path,
-                    manifest_files,
                 )
 
-    manifest = {
-        "files": manifest_files,
-        "generated_at": _timestamp(),
-    }
-    (output_path / "manifest.json").write_text(
-        json.dumps(manifest, indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
-    )
-    logger.info("Saved gnomAD responses and manifest to %s", output_path)
+    logger.info("Saved gnomAD responses and GraphQL documents to %s", output_path)
     return output_path

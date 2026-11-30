@@ -1,0 +1,1535 @@
+{
+  "gene": {
+    "structural_variants": [
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_0afb0aa0"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_88cac840"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_de279d8c"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_ee38ab08"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_107897d4"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_4da12536"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_9e3bdf5c"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_efca40a4"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_b0267b69"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_ac117847"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "DEL_chr1_2a75678c"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_292f9a3f"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_60b32a1a"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_884434da"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_a85edba9"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_f5b6bc2c"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_7e616dd2"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_83295e47"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_9d030989"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_e06e1609"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_9a6a028a"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_ea03f5fb"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_47beefb8"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_d45d8b50"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_f214a0b9"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_0050e472"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_023bd2d6"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_0738e093"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_f79811e7"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_77d7616a"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_78eafdca"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_80d145b7"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_86fa95e3"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_c8d6c820"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_f9cc0ebf"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_2e65b639"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_a6bcd19e"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_11a517bf"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_41d9e7fd"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_5ed58fc9"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_d9654d6b"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_ebe0141a"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "DEL_chr1_5e7f0065"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "HIGH_NCR",
+          "UNRESOLVED"
+        ],
+        "variant_id": "DEL_chr1_cf5f2df8"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "DEL_chr1_52ee315d"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_f82f7932"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_bb7513b7"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_edfd4464"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_9c9f420c"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_3e81b373"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_aa9b83db"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_4bcd17fe"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "DEL_chr1_de4ccdef"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_d9047465"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_52501bab"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_b35123ac"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_d196a0a3"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_86ac16f7"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_b3199dc8"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_2dffc5a6"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_3f50c85f"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_5a9bc431"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_bb79ac79"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_03a0bb5e"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_804c3a4c"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_55d4f99c"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_a6b8a959"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_d1cc56c5"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_0d15d009"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_7358aed6"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_f4ca205e"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_fa6d7ae7"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_350a9037"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_81be9e1f"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_497b7467"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_515dc464"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_e0e32405"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_7c1470e1"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_a52215fc"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_e261bc82"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_a0168b54"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_b6eaa515"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_755931e0"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_902853ad"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_15df7e20"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_ce274e22"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_10a3180b"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_10eab09b"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_60090fd9"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_fa663d31"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_32e77cfb"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_38ff06fd"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_52111503"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_006860fe"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_57447f65"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_704222ed"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_c26887ac"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "DEL_chr1_9a8c3a9a"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_4d2773e4"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_a1e31ce4"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_3260d4c8"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_89ebecc5"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_ca6c2b59"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_3b200abf"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_1fa789e4"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_039467de"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_c21e50a9"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_a480729d"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_a98ccea1"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_ca30de17"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_b51350c9"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_5d0368e7"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_b7c819e1"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_800866ad"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_9231f060"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_96cda9f9"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_23f07ec8"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_ea402526"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_8bc3ac00"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_b70a4145"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_39af302a"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_cccee30a"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_7f3de702"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_82c0dcbe"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_2fc008e4"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_aa93cc97"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_80bdeedb"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_69101186"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_ce6a1277"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "HIGH_NCR",
+          "UNRESOLVED"
+        ],
+        "variant_id": "DEL_chr1_d00638f8"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_82578eae"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_9419b4f6"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_aa8f1b83"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_d9c279ee"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_f4b54df0"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_a4061e6e"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_160fb063"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_5736a57b"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "DEL_chr1_a563bf50"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_6ca04191"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_384be174"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_77951a1f"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_dae50b27"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_dc142a1b"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_88c936bb"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_89bb3357"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_fc577676"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "FAIL_MANUAL_REVIEW"
+        ],
+        "variant_id": "DEL_chr1_49fe1266"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_c8e009ad"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_c97b6249"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_25f1fb94"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_584b564d"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_936b6d4c"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_f75496fd"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_70e1e9a4"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_81b82aa4"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_a50005a2"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_c49f6029"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "DEL_chr1_98d3e5e7"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_8e1f2384"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_bcc043ea"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_3a91ac1f"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_5ed2643a"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_5508844b"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_1d7cee93"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_ed0d7d60"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_5e17ddbd"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_d1793a72"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_68a79d32"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_9efc4cd9"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_aec6c6c7"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_a4f7df36"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_0bb57677"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_15a542c9"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "DEL_chr1_39414e4f"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_1e8c94f9"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_2f970c70"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_49604ec4"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_ca9ac6ad"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_0a8a185e"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_4e68b7e3"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_c3154079"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_e8daf35f"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_1412a696"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_7e9056cb"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_a205d08d"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_d546d0d8"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_e8326430"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_0b197a9a"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_8d1d911d"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_973c3b85"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_9ae0deaf"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_6792f603"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_8d89404d"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_de7b337b"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_da075c88"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_ab67579c"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "DEL_chr1_c08d65b9"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "DEL_chr1_cfec5fe6"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_a129abff"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_e1c5a50c"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "DEL_chr1_63612fac"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_a35ab5b0"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_fbc42e47"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_b219c2ea"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr1_f93170b4"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [],
+        "variant_id": "DUP_chr1_51ce6726"
+      },
+      {
+        "consequence": "tss_dup",
+        "filters": [],
+        "variant_id": "DUP_chr1_25bb8e1e"
+      },
+      {
+        "consequence": "tss_dup",
+        "filters": [],
+        "variant_id": "DUP_chr1_9a8f82b1"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "DEL_chr1_887b84f8"
+      },
+      {
+        "consequence": "lof",
+        "filters": [],
+        "variant_id": "DEL_chr1_5aa3deb6"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [],
+        "variant_id": "DUP_chr1_d23d32bd"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [],
+        "variant_id": "DUP_chr1_10208836"
+      },
+      {
+        "consequence": "intronic",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "BND_chr1_8822a86c"
+      },
+      {
+        "consequence": "breakend_exonic",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "BND_chr1_1230070b"
+      },
+      {
+        "consequence": "dup_partial",
+        "filters": [],
+        "variant_id": "DUP_chr1_ebcd7115"
+      },
+      {
+        "consequence": "intronic",
+        "filters": [
+          "HIGH_NCR",
+          "UNRESOLVED"
+        ],
+        "variant_id": "BND_chr1_d869ea54"
+      },
+      {
+        "consequence": "intronic",
+        "filters": [
+          "LOWQUAL_WHAM_SR_DEL"
+        ],
+        "variant_id": "DEL_chr1_151c0e12"
+      },
+      {
+        "consequence": "intronic",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "BND_chr1_065e3cf8"
+      },
+      {
+        "consequence": "intronic",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "BND_chr1_b9f86244"
+      }
+    ]
+  }
+}

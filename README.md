@@ -56,6 +56,8 @@ from otodreas_gst_ki import enable_logging
 enable_logging(stream=True)
 ```
 
+Jupyter kernels may not inherit environment variables exported by the shell. Set `OTODREAS_GST_KI_LOG_FILE` in the kernel before calling `enable_logging`, or pass `log_file` directly. `enable_logging` checks the current environment each time it is called.
+
 ### Run notebooks
 
 To edit and run Jupyter notebooks, either open them in your IDE or run

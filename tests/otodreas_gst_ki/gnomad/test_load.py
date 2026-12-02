@@ -2,6 +2,7 @@ import json
 from importlib.resources import files
 
 import duckdb
+import polars as pl
 import pytest
 
 from otodreas_gst_ki.gnomad import db, load
@@ -121,12 +122,13 @@ def test_load_gnomad_responses_flattens_and_writes_provenance(tmp_path):
         ).fetchone()
         assert gene == (gene_id, "GSTO2", 297.8)
         variants = connection.execute(
-            "SELECT gene_id, gene_symbol, exome__ac, rsids, consequence "
+            "SELECT gene_id, gene_symbol, exome__ac, rsids, consequence, "
+            "af_joint, exonic "
             "FROM variants ORDER BY pos"
         ).fetchall()
         assert variants == [
-            (gene_id, "GSTO2", 1, ["rs123"], "missense_variant"),
-            (gene_id, "GSTO2", None, [], None),
+            (gene_id, "GSTO2", 1, ["rs123"], "missense_variant", None, True),
+            (gene_id, "GSTO2", None, [], None, None, True),
         ]
         structural_variant = connection.execute(
             "SELECT gene_id, gene_symbol, filters FROM structural_variants"
@@ -155,6 +157,30 @@ def test_load_gnomad_responses_flattens_and_writes_provenance(tmp_path):
             "WHERE table_name = 'variants' AND column_name IN ('pos', 'rsids') "
             "ORDER BY column_name"
         ).fetchall() == [("pos", "INTEGER"), ("rsids", "VARCHAR[]")]
+
+
+def test_add_variant_analysis_columns_derives_frequency_and_exonic_flag():
+    variants = load._add_variant_analysis_columns(
+        pl.DataFrame(
+            {
+                "consequence": [
+                    "missense_variant",
+                    "intron_variant",
+                    None,
+                    "synonymous_variant",
+                ],
+                "joint__ac": [1, None, None, 0],
+                "joint__an": [10, None, None, 0],
+                "exome__ac": [1, 2, None, 0],
+                "exome__an": [5, 20, None, 0],
+                "genome__ac": [1, 1, None, None],
+                "genome__an": [5, 10, None, None],
+            }
+        )
+    )
+
+    assert variants.get_column("af_joint").to_list() == [0.1, 0.1, None, None]
+    assert variants.get_column("exonic").to_list() == [True, False, True, True]
 
 
 def test_load_gnomad_responses_rejects_mismatched_gene_id(tmp_path):

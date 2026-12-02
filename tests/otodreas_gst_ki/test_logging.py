@@ -51,3 +51,35 @@ def test_enable_logging_stream_is_idempotent_and_logs_to_file(tmp_path: Path):
 
     assert result.stdout.count("visible once") == 1
     assert log_file.read_text(encoding="utf-8").count("visible once") == 1
+
+
+def test_enable_logging_reads_environment_set_after_package_import(tmp_path: Path):
+    log_file = tmp_path / "package.log"
+    env = os.environ.copy()
+    env.pop("OTODREAS_GST_KI_LOG_FILE", None)
+    repo_root = Path(__file__).parents[2]
+
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            (
+                "import logging; "
+                "import os; "
+                "import sys; "
+                "from otodreas_gst_ki import enable_logging; "
+                "os.environ['OTODREAS_GST_KI_LOG_FILE'] = sys.argv[1]; "
+                "enable_logging(stream=True); "
+                "logging.getLogger('otodreas_gst_ki.test').info('visible once')"
+            ),
+            str(log_file),
+        ],
+        check=True,
+        capture_output=True,
+        cwd=repo_root,
+        env=env,
+        text=True,
+    )
+
+    assert result.stdout.count("visible once") == 1
+    assert log_file.read_text(encoding="utf-8").count("visible once") == 1

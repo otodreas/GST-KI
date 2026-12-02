@@ -443,6 +443,53 @@ def _polars_frame(rows: list[dict[str, Any]], schema: dict[str, Any]) -> pl.Data
     return pl.DataFrame(schema=schema)
 
 
+def _add_variant_analysis_columns(variants: pl.DataFrame) -> pl.DataFrame:
+    columns = set(variants.columns)
+    sequencing_types = ("exome", "genome")
+    allele_count_columns = [
+        f"{sequencing_type}__ac"
+        for sequencing_type in sequencing_types
+        if f"{sequencing_type}__ac" in columns and f"{sequencing_type}__an" in columns
+    ]
+    allele_number_columns = [
+        column.replace("__ac", "__an") for column in allele_count_columns
+    ]
+
+    if allele_count_columns:
+        total_allele_count = pl.sum_horizontal(
+            [pl.col(column).fill_null(0) for column in allele_count_columns]
+        )
+        total_allele_number = pl.sum_horizontal(
+            [pl.col(column).fill_null(0) for column in allele_number_columns]
+        )
+        fallback_frequency = (
+            pl.when(total_allele_number > 0)
+            .then(total_allele_count / total_allele_number)
+            .otherwise(None)
+        )
+    else:
+        fallback_frequency = pl.lit(None, dtype=pl.Float64)
+
+    if {"joint__ac", "joint__an"} <= columns:
+        af_joint = (
+            pl.when(pl.col("joint__an") > 0)
+            .then(pl.col("joint__ac") / pl.col("joint__an"))
+            .otherwise(fallback_frequency)
+        )
+    else:
+        af_joint = fallback_frequency
+
+    expressions = [af_joint.alias("af_joint")]
+    if "consequence" in columns:
+        expressions.append(
+            pl.when(pl.col("consequence") == "intron_variant")
+            .then(False)
+            .otherwise(True)
+            .alias("exonic")
+        )
+    return variants.with_columns(expressions)
+
+
 def _hash_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -662,7 +709,9 @@ def load_gnomad_responses(
     structural_variant_columns.setdefault("gene_symbol", pl.String)
 
     genes = _polars_frame(gene_rows, gene_columns)
-    variants = _polars_frame(variant_rows, variant_columns)
+    variants = _add_variant_analysis_columns(
+        _polars_frame(variant_rows, variant_columns)
+    )
     structural_variants = _polars_frame(
         structural_variant_rows,
         structural_variant_columns,

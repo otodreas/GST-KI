@@ -1,4 +1,5 @@
 import logging
+import os
 import sys
 import time
 from pathlib import Path
@@ -25,6 +26,9 @@ def enable_logging(
 ) -> None:
     pkg_logger = logging.getLogger(pkg)
     pkg_logger.setLevel(level)
+    if log_file is None:
+        log_file = os.environ.get("OTODREAS_GST_KI_LOG_FILE")
+
     formatter = logging.Formatter(
         "%(asctime)sZ %(levelname)s %(name)s: %(message)s",
         datefmt="%Y-%m-%dT%H:%M:%S",

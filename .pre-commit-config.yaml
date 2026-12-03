@@ -1,14 +1,27 @@
 repos:
-- repo: https://github.com/astral-sh/ruff-pre-commit
-  rev: v0.17.5  # Update if switching to a newer release of Ruff
+- repo: local
   hooks:
     - id: ruff-check
+      name: ruff check
+      entry: uv run ruff check --force-exclude
+      language: system
       types_or: [ python, pyi ]  # Jupyter notebooks do not get checked
       args: [ --fix ]
+      require_serial: true
     - id: ruff-format
-      types_or: [ python, pyi ]  # Jupyter notebooks do not get formatted
-
-# - repo: https://github.com/kynan/nbstripout
-#   rev: 0.9.1
-#   hooks:
-#     - id: nbstripout
+      name: ruff format
+      entry: uv run ruff format --force-exclude
+      language: system
+      types_or: [ python, pyi ]
+      require_serial: true
+    - id: numpydoc
+      name: numpydoc
+      entry: uv run numpydoc lint
+      language: system
+      types: [ python ]
+      files: ^src/
+    # - id: nbstripout
+    #   name: nbstripout
+    #   entry: uv run nbstripout
+    #   language: system
+    #   types: [ jupyter ]

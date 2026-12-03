@@ -10,10 +10,14 @@ requires-python = ">=3.14"
 license = "MIT"
 license-files = ["LICEN[CS]E*"]
 dependencies = [
+    "dlt[hub]>=1.32.0",
+    "duckdb>=2.0.1",
+    "gql[all]>=4.4.0",
     "matplotlib>=3.11.2",
     "polars>=2.1.0",
     "pyarrow>=26.0.1",
     "pydantic>=2.14.3",
+    "pyjson5>=2.0.1",
     "seaborn>=0.13.2",
 ]
 
@@ -33,7 +37,15 @@ dev = [
     "jupyterlab>=4.6.6",
     "nbstripout>=0.9.1",
     "notebook>=7.6.5",
+    "numpydoc>=1.11.0",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
     "ruff>=0.17.5",
 ]
+
+[tool.ty.src]  # for uvx ty check
+exclude = ["**/*.ipynb"]  # ty still checks this in my IDE
+
+[tool.numpydoc_validation]
+# Run all checks EXCEPT the ones listed after "all"
+checks = ["all", "ES01", "SA01", "EX01", "GL08"]

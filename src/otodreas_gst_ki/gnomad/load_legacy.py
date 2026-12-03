@@ -28,9 +28,8 @@ def load_gnomad(
     gene_to_ensembl_lookup: dict[str, dict[str, str]] = structs.gene_to_ensembl,
     gnomad_schema: dict[str, pl.Any] = structs.gnomad_v4_schema,
 ) -> structs.GnomadDataset:
-    """Load a gnomAD CSV. Check for provenance between fields derived from hand-written lookup tables
-    Returns a GnomadDataset object
-    """
+    # Load a gnomAD CSV. Check for provenance between fields derived from hand-written lookup tables
+    # Returns a GnomadDataset object
 
     filename = _check_csv(filename)
 

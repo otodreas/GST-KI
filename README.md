@@ -4,7 +4,7 @@ Analytical code for KI GST project. Master's thesis, Lund University MSc in Bioi
 
 # Repo structure
 
-This repo contains the Python library [otodreas-gst-ki](src/otodreas_gst_ki/), [data](data), and [tests](tests). The notebook [main.ipynb](main.ipynb) runs the main analysis using the functions surfaced in the library.
+This repo contains the Python library [`otodreas-gst-ki`](src/otodreas_gst_ki/), [`data`](data), and [`tests`](tests). Notebooks in [`notebooks`](notebooks/) run the main analysis using the functions surfaced in the library.
 
 # Reproducibility
 

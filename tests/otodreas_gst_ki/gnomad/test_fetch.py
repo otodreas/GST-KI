@@ -107,28 +107,31 @@ def test_fetch_genes_writes_raw_responses_and_graphql_copies(monkeypatch, tmp_pa
 
     assert result.parent == output_dir
     datetime.strptime(result.name, "%Y_%m_%d_%H_%M")
-    operation_names = [_operation_name(query) for query, _ in fetch._QUERY_OPERATIONS]
+    operations = [_operation_name(query) for query, _ in fetch._QUERY_OPERATIONS]
     expected_names = {
-        *(f"ENSG00000184674_{name}.json" for name in operation_names),
+        "responses.jsonl",
         "queries.graphql",
         "schema.graphql",
     }
     assert {path.name for path in result.iterdir()} == expected_names
     assert list(output_dir.iterdir()) == [result]
 
-    gene_response_path = result / f"ENSG00000184674_{operation_names[0]}.json"
-    gene_response_text = gene_response_path.read_text(encoding="utf-8")
-    gene_response = json.loads(gene_response_text)
+    jsonl_path = result / "responses.jsonl"
+    jsonl_text = jsonl_path.read_text(encoding="utf-8")
+    response_records = [json.loads(line) for line in jsonl_text.splitlines()]
+    assert len(response_records) == len(operations)
+    assert [record["operation"] for record in response_records] == operations
+    assert all(record["gene_id"] == "ENSG00000184674" for record in response_records)
+    assert all("response" in record for record in response_records)
+    assert jsonl_text.endswith("\n")
+    gene_response = response_records[0]["response"]
     assert gene_response["data"]["gene"]["nested"] == {"z": 1, "a": 2}
-    assert (
-        gene_response_text == json.dumps(gene_response, indent=2, sort_keys=True) + "\n"
-    )
     assert (result / "queries.graphql").read_bytes() == fetch._QUERY_FILE.read_bytes()
     assert (result / "schema.graphql").read_bytes() == fetch._SCHEMA_FILE.read_bytes()
 
     assert not (result / "manifest.json").exists()
 
-    assert len(session.calls) == len(operation_names)
+    assert len(session.calls) == len(operations)
     expected_variables = {
         "geneId": "ENSG00000184674",
         "referenceGenome": "GRCh37",
@@ -236,6 +239,7 @@ def test_fetch_genes_writes_graphql_files_without_requests_for_empty_selection(
     assert (result / "queries.graphql").is_file()
     assert (result / "schema.graphql").is_file()
     assert {path.name for path in result.iterdir()} == {
+        "responses.jsonl",
         "queries.graphql",
         "schema.graphql",
     }
@@ -264,9 +268,13 @@ def test_fetch_genes_skips_operations_with_unconfigured_dataset(monkeypatch, tmp
     ]
     assert [query for query, _ in session.calls] == expected_operations
     expected_operation_names = [_operation_name(query) for query in expected_operations]
-    assert {path.name for path in result.glob(f"{gene_id}_*.json")} == {
-        f"{gene_id}_{name}.json" for name in expected_operation_names
-    }
+    records = [
+        json.loads(line)
+        for line in (result / "responses.jsonl")
+        .read_text(encoding="utf-8")
+        .splitlines()
+    ]
+    assert [record["operation"] for record in records] == expected_operation_names
 
 
 def test_fetch_genes_fails_if_timestamped_directory_already_exists(

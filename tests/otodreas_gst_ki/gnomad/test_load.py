@@ -30,12 +30,21 @@ def _write_bundle(tmp_path, responses):
         .joinpath("gnomad_api/schema.graphql")
         .read_bytes()
     )
-    for gene_id, operation, response in responses:
-        filename = f"{gene_id}_{operation}.json"
-        (tmp_path / filename).write_text(
-            json.dumps(response),
-            encoding="utf-8",
-        )
+    (tmp_path / "responses.jsonl").write_text(
+        "".join(
+            json.dumps(
+                {
+                    "gene_id": gene_id,
+                    "operation": operation,
+                    "response": response,
+                },
+                separators=(",", ":"),
+            )
+            + "\n"
+            for gene_id, operation, response in responses
+        ),
+        encoding="utf-8",
+    )
     return tmp_path
 
 
@@ -147,9 +156,7 @@ def test_load_gnomad_responses_flattens_and_writes_provenance(tmp_path):
         assert {
             "queries.graphql",
             "schema.graphql",
-            "ENSG00000065621_Gene.json",
-            "ENSG00000065621_SNV.json",
-            "ENSG00000065621_SV.json",
+            "responses.jsonl",
         } == set(input_files)
         assert set(input_files) == set(input_hashes)
         assert connection.execute(
@@ -202,7 +209,7 @@ def test_load_gnomad_responses_rejects_mismatched_gene_id(tmp_path):
         ],
     )
 
-    with pytest.raises(ValueError, match="does not match its filename"):
+    with pytest.raises(ValueError, match="does not match its JSONL record"):
         load.load_gnomad_responses(input_dir)
 
 
@@ -223,14 +230,6 @@ def test_load_gnomad_responses_rejects_graphql_errors(tmp_path):
     )
 
     with pytest.raises(ValueError, match="contains errors"):
-        load.load_gnomad_responses(input_dir)
-
-
-def test_load_gnomad_responses_rejects_legacy_manifest(tmp_path):
-    input_dir = _write_bundle(tmp_path / "responses", [])
-    (input_dir / "manifest.json").write_text("{}", encoding="utf-8")
-
-    with pytest.raises(ValueError, match="Unrecognized gnomAD response filename"):
         load.load_gnomad_responses(input_dir)
 
 

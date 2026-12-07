@@ -347,36 +347,31 @@ def _read_query_operations(
     return operations
 
 
-def _response_filename(
-    filename: str,
-    operations: Mapping[str, _Operation],
-) -> tuple[str, str] | None:
-    path = Path(filename)
-    if path.name != filename:
-        raise ValueError(f"Manifest file name must not contain a path: {filename!r}")
-    if path.suffix != ".json":
-        return None
-    gene_id, separator, operation = path.stem.rpartition("_")
-    if not separator or not gene_id or operation not in operations:
-        raise ValueError(f"Unrecognized gnomAD response filename: {filename!r}")
-    return gene_id, operation
+@dataclass(frozen=True)
+class _ResponseRecord:
+    path: Path
+    line_number: int
+    byte_offset: int
 
 
-def _read_response(path: Path, gene_key: str) -> dict[str, Any]:
-    try:
-        response = json.loads(path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as error:
-        raise ValueError(f"Invalid JSON in {path}: {error}") from error
-
-    if not isinstance(response, dict):
-        raise TypeError(f"Expected an object in {path}")
+def _read_response(source: _ResponseRecord, gene_key: str) -> dict[str, Any]:
+    location = f"{source.path}:{source.line_number}"
+    with source.path.open("rb") as file:
+        file.seek(source.byte_offset)
+        try:
+            record = json.loads(file.readline())
+        except json.JSONDecodeError as error:
+            raise ValueError(f"Invalid JSON in {location}: {error}") from error
+    if not isinstance(record, dict) or not isinstance(record.get("response"), dict):
+        raise TypeError(f"Expected an object response in {location}")
+    response = record["response"]
     errors = response.get("errors")
     if errors:
-        raise ValueError(f"GraphQL response in {path} contains errors: {errors}")
+        raise ValueError(f"GraphQL response in {location} contains errors: {errors}")
     data = response.get("data", response)
     gene = data.get(gene_key) if isinstance(data, dict) else None
     if not isinstance(gene, dict):
-        raise TypeError(f"Expected an object at {gene_key!r} in {path}")
+        raise TypeError(f"Expected an object at {gene_key!r} in {location}")
     return gene
 
 
@@ -542,23 +537,51 @@ def _build_metadata(
 def _discover_response_files(
     input_path: Path,
     operations: Mapping[str, _Operation],
-) -> dict[tuple[str, str], Path]:
-    response_files: dict[tuple[str, str], Path] = {}
-    for path in sorted(input_path.glob("*.json")):
-        if not path.is_file():
-            continue
-        response_identity = _response_filename(path.name, operations)
-        if response_identity is None:
-            continue
-        if response_identity in response_files:
-            raise ValueError(f"Duplicate response file for {response_identity}")
-        response_files[response_identity] = path
+) -> dict[tuple[str, str], _ResponseRecord]:
+    path = input_path / "responses.jsonl"
+    if not path.is_file():
+        raise FileNotFoundError(f"Missing responses.jsonl in {input_path}")
+    response_files: dict[tuple[str, str], _ResponseRecord] = {}
+    with path.open("rb") as file:
+        line_number = 0
+        while True:
+            byte_offset = file.tell()
+            line = file.readline()
+            if not line:
+                break
+            line_number += 1
+            if not line.strip():
+                continue
+            location = f"{path}:{line_number}"
+            try:
+                record = json.loads(line)
+            except json.JSONDecodeError as error:
+                raise ValueError(f"Invalid JSON in {location}: {error}") from error
+            if not isinstance(record, dict):
+                raise TypeError(f"Expected a JSON object in {location}")
+            gene_id = record.get("gene_id")
+            operation = record.get("operation")
+            response = record.get("response")
+            if not isinstance(gene_id, str) or not gene_id:
+                raise ValueError(f"Missing string 'gene_id' in {location}")
+            if not isinstance(operation, str) or operation not in operations:
+                raise ValueError(f"Unrecognized operation in {location}: {operation!r}")
+            if not isinstance(response, dict):
+                raise TypeError(f"Expected an object response in {location}")
+            response_identity = (gene_id, operation)
+            if response_identity in response_files:
+                raise ValueError(f"Duplicate response for {response_identity}")
+            response_files[response_identity] = _ResponseRecord(
+                path=path,
+                line_number=line_number,
+                byte_offset=byte_offset,
+            )
     return response_files
 
 
 def _load_gene_rows(
     gene_ids: list[str],
-    response_files: Mapping[tuple[str, str], Path],
+    response_files: Mapping[tuple[str, str], _ResponseRecord],
     operation_name: str,
     operation: _Operation,
     gene_id_key: str,
@@ -567,8 +590,9 @@ def _load_gene_rows(
     rows: list[dict[str, Any]] = []
     gene_symbols: dict[str, str] = {}
     for gene_id in gene_ids:
-        gene_path = response_files[(gene_id, operation_name)]
-        gene = _read_response(gene_path, operation.gene_key)
+        response = response_files[(gene_id, operation_name)]
+        gene_path = response.path
+        gene = _read_response(response, operation.gene_key)
         _validate_selected_fields(
             gene,
             operation.gene_type,
@@ -578,7 +602,7 @@ def _load_gene_rows(
         response_gene_id = gene.get(gene_id_key)
         if response_gene_id != gene_id:
             raise ValueError(
-                f"Gene ID in {gene_path} does not match its filename: "
+                f"Gene ID in {gene_path} does not match its JSONL record: "
                 f"{response_gene_id!r}"
             )
         symbol = gene.get(symbol_key)
@@ -595,18 +619,19 @@ def _load_gene_rows(
 def _load_variant_rows(
     gene_ids: list[str],
     gene_symbols: Mapping[str, str],
-    response_files: Mapping[tuple[str, str], Path],
+    response_files: Mapping[tuple[str, str], _ResponseRecord],
     operation_name: str,
     operation: _Operation,
 ) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     for gene_id in gene_ids:
-        response_path = response_files.get((gene_id, operation_name))
-        if response_path is None:
+        response = response_files.get((gene_id, operation_name))
+        if response is None:
             if operation.category == "variants":
                 raise FileNotFoundError(f"Missing variant response for gene {gene_id}")
             continue
-        gene = _read_response(response_path, operation.gene_key)
+        response_path = response.path
+        gene = _read_response(response, operation.gene_key)
         _validate_selected_fields(
             gene,
             operation.gene_type,
@@ -653,7 +678,9 @@ def load_gnomad_responses(
     schema_path = input_path / "schema.graphql"
     if schema_path.is_file():
         input_files[schema_path.name] = schema_path
-    input_files.update({path.name: path for path in response_files.values()})
+    input_files.update(
+        {response.path.name: response.path for response in response_files.values()}
+    )
 
     operation_by_table = {
         operation.category: name for name, operation in operations.items()

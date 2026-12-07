@@ -329,8 +329,9 @@ def _prepare_tables(
 
     gene_symbols: dict[str, str] = {}
     for gene_id in gene_ids:
-        gene_path = response_files[(gene_id, gene_name)]
-        gene = load._read_response(gene_path, gene_operation.gene_key)
+        response = response_files[(gene_id, gene_name)]
+        gene_path = response.path
+        gene = load._read_response(response, gene_operation.gene_key)
         _validate_graphql_record(
             gene,
             gene_operation.gene_type,
@@ -340,7 +341,7 @@ def _prepare_tables(
         gene_response_id = gene.get(gene_operation.gene_id_key)
         if gene_response_id != gene_id:
             raise ValueError(
-                f"Gene ID in {gene_path} does not match its filename: "
+                f"Gene ID in {gene_path} does not match its JSONL record: "
                 f"{gene_response_id!r}"
             )
         symbol = gene.get(gene_operation.symbol_key)
@@ -361,14 +362,15 @@ def _prepare_tables(
             (variant_name, variant_operation, "variants"),
             (sv_name, sv_operation, "structural_variants"),
         ):
-            response_path = response_files.get((gene_id, operation_name))
-            if response_path is None:
+            response = response_files.get((gene_id, operation_name))
+            if response is None:
                 if operation.category == "variants":
                     raise FileNotFoundError(
                         f"Missing variant response for gene {gene_id}"
                     )
                 continue
-            gene = load._read_response(response_path, operation.gene_key)
+            response_path = response.path
+            gene = load._read_response(response, operation.gene_key)
             _validate_graphql_record(
                 gene,
                 operation.gene_type,
@@ -398,7 +400,7 @@ def _prepare_tables(
 
     input_files = {
         query_path.name,
-        *(path.name for path in response_files.values()),
+        *(response.path.name for response in response_files.values()),
     }
     if (input_path / "schema.graphql").is_file():
         input_files.add("schema.graphql")

@@ -63,9 +63,18 @@ def _write_bundle(directory):
             }
         },
     }
-    for operation, response in responses.items():
-        filename = f"{gene_id}_{operation}.json"
-        (directory / filename).write_text(json.dumps(response), encoding="utf-8")
+    records = [
+        {
+            "gene_id": gene_id,
+            "operation": operation,
+            "response": response,
+        }
+        for operation, response in responses.items()
+    ]
+    (directory / "responses.jsonl").write_text(
+        "".join(json.dumps(record, separators=(",", ":")) + "\n" for record in records),
+        encoding="utf-8",
+    )
     return sorted(path.name for path in directory.iterdir())
 
 
@@ -131,10 +140,17 @@ def test_load_gnomad_responses_dlt_freezes_schema_changes(tmp_path):
         "gene_id symbol canonical_transcript_id gnomad_constraint",
     )
     (input_dir / "queries.graphql").write_text(changed_query, encoding="utf-8")
-    gene_path = input_dir / "ENSG00000065621_Gene.json"
-    gene_response = json.loads(gene_path.read_text(encoding="utf-8"))
-    gene_response["gene"]["canonical_transcript_id"] = "ENST00000338595"
-    gene_path.write_text(json.dumps(gene_response), encoding="utf-8")
+    response_path = input_dir / "responses.jsonl"
+    records = [
+        json.loads(line)
+        for line in response_path.read_text(encoding="utf-8").splitlines()
+    ]
+    gene_record = next(record for record in records if record["operation"] == "Gene")
+    gene_record["response"]["gene"]["canonical_transcript_id"] = "ENST00000338595"
+    response_path.write_text(
+        "".join(json.dumps(record) + "\n" for record in records),
+        encoding="utf-8",
+    )
 
     with pytest.raises(PipelineStepFailed):
         load_dlt.load_gnomad_responses_dlt(
@@ -147,25 +163,19 @@ def test_load_gnomad_responses_dlt_freezes_schema_changes(tmp_path):
 def test_load_gnomad_responses_dlt_rejects_graphql_type_mismatch(tmp_path):
     input_dir = tmp_path / "responses"
     _write_bundle(input_dir)
-    variant_path = input_dir / "ENSG00000065621_SNV.json"
-    response = json.loads(variant_path.read_text(encoding="utf-8"))
-    response["gene"]["variants"][0]["pos"] = "1"
-    variant_path.write_text(json.dumps(response), encoding="utf-8")
+    response_path = input_dir / "responses.jsonl"
+    records = [
+        json.loads(line)
+        for line in response_path.read_text(encoding="utf-8").splitlines()
+    ]
+    variant_record = next(record for record in records if record["operation"] == "SNV")
+    variant_record["response"]["gene"]["variants"][0]["pos"] = "1"
+    response_path.write_text(
+        "".join(json.dumps(record) + "\n" for record in records),
+        encoding="utf-8",
+    )
 
     with pytest.raises(TypeError, match="Invalid Int value"):
-        load_dlt.load_gnomad_responses_dlt(
-            input_dir,
-            tmp_path / "gnomad.duckdb",
-            pipelines_dir=tmp_path / "pipeline_state",
-        )
-
-
-def test_load_gnomad_responses_dlt_rejects_legacy_manifest(tmp_path):
-    input_dir = tmp_path / "responses"
-    _write_bundle(input_dir)
-    (input_dir / "manifest.json").write_text("{}", encoding="utf-8")
-
-    with pytest.raises(ValueError, match="Unrecognized gnomAD response filename"):
         load_dlt.load_gnomad_responses_dlt(
             input_dir,
             tmp_path / "gnomad.duckdb",
@@ -176,9 +186,23 @@ def test_load_gnomad_responses_dlt_rejects_legacy_manifest(tmp_path):
 def test_load_gnomad_responses_dlt_keeps_empty_tables_in_sync(tmp_path):
     input_dir = tmp_path / "responses"
     _write_bundle(input_dir)
-    sv_path = input_dir / "ENSG00000065621_SV.json"
-    sv_response = sv_path.read_text(encoding="utf-8")
-    sv_path.unlink()
+    response_path = input_dir / "responses.jsonl"
+    records = [
+        json.loads(line)
+        for line in response_path.read_text(encoding="utf-8").splitlines()
+    ]
+
+    def write_responses(include_sv):
+        response_path.write_text(
+            "".join(
+                json.dumps(record) + "\n"
+                for record in records
+                if include_sv or record["operation"] != "SV"
+            ),
+            encoding="utf-8",
+        )
+
+    write_responses(include_sv=False)
     database_path = tmp_path / "gnomad.duckdb"
     pipeline_dir = tmp_path / "pipeline_state"
 
@@ -192,7 +216,7 @@ def test_load_gnomad_responses_dlt_keeps_empty_tables_in_sync(tmp_path):
             "SELECT count(*) FROM gnomad_data.structural_variants"
         ).fetchone() == (0,)
 
-    sv_path.write_text(sv_response, encoding="utf-8")
+    write_responses(include_sv=True)
     load_dlt.load_gnomad_responses_dlt(
         input_dir,
         database_path,
@@ -203,7 +227,7 @@ def test_load_gnomad_responses_dlt_keeps_empty_tables_in_sync(tmp_path):
             "SELECT count(*) FROM gnomad_data.structural_variants"
         ).fetchone() == (1,)
 
-    sv_path.unlink()
+    write_responses(include_sv=False)
     load_dlt.load_gnomad_responses_dlt(
         input_dir,
         database_path,

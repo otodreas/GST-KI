@@ -8,7 +8,6 @@ from datetime import datetime
 from importlib.resources import files
 from pathlib import Path
 from typing import Any
-from urllib.parse import quote
 
 from gql import Client, gql
 from gql.transport.requests import RequestsHTTPTransport
@@ -100,7 +99,7 @@ def _execute(
 
 
 def _write_response(
-    output_dir: Path,
+    output_file: Path,
     gene_id: str,
     query: Any,
     response: dict[str, Any],
@@ -109,12 +108,13 @@ def _write_response(
     if operation is None or operation.name is None:
         raise ValueError("Cannot write a response for an unnamed GraphQL operation")
     operation_name = operation.name.value
-    filename = f"{quote(gene_id, safe='')}_{operation_name}.json"
-    response_path = output_dir / filename
-    response_path.write_text(
-        json.dumps(response, indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
-    )
+    record = {
+        "gene_id": gene_id,
+        "operation": operation_name,
+        "response": response,
+    }
+    with output_file.open("a", encoding="utf-8") as file:
+        file.write(json.dumps(record, sort_keys=True, separators=(",", ":")) + "\n")
 
 
 def _fetch_gene(
@@ -122,7 +122,7 @@ def _fetch_gene(
     gene_id: str,
     config: GnomadGeneConfig,
     request_delay: float,
-    output_dir: Path,
+    output_file: Path,
 ) -> None:
     variables = {
         "geneId": gene_id,
@@ -137,7 +137,7 @@ def _fetch_gene(
         ):
             continue
         _write_response(
-            output_dir,
+            output_file,
             gene_id,
             query,
             _execute(session, query, variables, request_delay),
@@ -172,6 +172,8 @@ def fetch_genes(
     query_path.write_bytes(_QUERY_FILE.read_bytes())
     schema_path = output_path / "schema.graphql"
     schema_path.write_bytes(_SCHEMA_FILE.read_bytes())
+    response_file = output_path / "responses.jsonl"
+    response_file.touch()
 
     logger.info(
         "Fetching %d configured genes from gnomAD into %s",
@@ -189,7 +191,7 @@ def fetch_genes(
                     gene_id,
                     gene_config,
                     request_delay,
-                    output_path,
+                    response_file,
                 )
 
     logger.info("Saved gnomAD responses and GraphQL documents to %s", output_path)

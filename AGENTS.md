@@ -57,6 +57,10 @@ print(result)
 - One test file per file in [`otodreas_gst_ki/`](src/otodreas_gst_ki/)
 - If tests are failing at the start of an agent session, don't attempt to fix them unless explicitly instructed. Failing tests can be left intentionally by me to remind me to return to a problem later. Only focus on tests relevant to the task or tests you've written in conjunction with the task
 
+## Backwards compatibility
+
+- When implementing new features, do not assume that you need to keep supporting old workflows. If you find yourself making changes and also building to keep old features live, ask if you can drop support. I often use agents to test out new ideas and am not concerned with breaking support.
+
 ## Documentation
 
 - Only write docstrings if explicitly asked to write them for a given function. Otherwise, avoid writing docstrings.

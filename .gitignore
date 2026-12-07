@@ -12,5 +12,8 @@ wheels/
 # Jupyter checkpoints
 .ipynb_checkpoints/
 
+# Data
+data/
+
 # Logs
 logs/

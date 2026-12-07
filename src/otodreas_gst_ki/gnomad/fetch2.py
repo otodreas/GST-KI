@@ -12,7 +12,7 @@ from pydantic import BaseModel
 
 logger = logging.getLogger(__name__)
 
-queries_file = Path("queries/q.graphql")
+queries_file = Path("gnomad_api/queries.graphql")
 queries = gql(files(__package__).joinpath(queries_file).read_text())
 
 API_URL = "https://gnomad.broadinstitute.org/api"

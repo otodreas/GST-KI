@@ -4,7 +4,7 @@
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd -- "$script_dir/.." && pwd)"
-schema_file="$repo_root/src/otodreas_gst_ki/gnomad/gnomad_api/schema.graphql"
+schema_file="$repo_root/schema/gnomad/schema.graphql"
 
 
 cd "$repo_root"

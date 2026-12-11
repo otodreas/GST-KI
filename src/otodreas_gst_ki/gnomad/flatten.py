@@ -1,4 +1,4 @@
-"""Polars schemas and hand-authored gnomAD response flattening."""
+"""Polars schemas and hand-authored gnomAD response flattening. Flattening logic should be written by hand to accommodate effective SQL and reasoning about data."""
 
 from typing import Any
 
@@ -41,10 +41,27 @@ def create_dataframes(
     for table, schema in TABLE_SCHEMAS.items():
         if not schema:
             raise NotImplementedError(f"Define the Polars schema for {table}")
-        frames[table] = pl.DataFrame(rows_by_table[table], schema=schema)
+        expected_columns = set(schema.names())
+        for row_number, row in enumerate(rows_by_table[table], start=1):
+            actual_columns = set(row)
+            missing_columns = sorted(expected_columns - actual_columns)
+            extra_columns = sorted(actual_columns - expected_columns, key=str)
+            if missing_columns or extra_columns:
+                raise ValueError(
+                    f"Flattened {table} row {row_number} does not match its schema; "
+                    f"missing columns: {missing_columns}; "
+                    f"extra columns: {extra_columns}"
+                )
+        try:
+            frames[table] = pl.DataFrame(rows_by_table[table], schema=schema)
+        except pl.exceptions.PolarsError as error:
+            raise ValueError(
+                f"Flattened {table} values do not match its Polars schema: {error}"
+            ) from error
     return frames
 
 
+# TODO: be sure to throw clear errors if flatten doesnt work with the raw response
 def _flatten_gene(record: dict[str, Any]) -> list[dict[str, Any]]:
     # TODO: Return one flattened row for this gene response.
     raise NotImplementedError("Implement gene response flattening")

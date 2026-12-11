@@ -5,96 +5,152 @@
     "gene_symbol": "GSTT1", 
     "gnomad_dataset": "gnomad_r2_1",
     "gnomad_sv_dataset": "gnomad_sv_r2_1", // GSTT1 is not present in gnomAD v4.
-    "reference_genome": "GRCh37"
+    "reference_genome": "GRCh37",
+    "short_tandem_repeat_dataset": "gnomad_r3",
+    "include_short_tandem_repeats": false
   },
   "ENSG00000134184": {
     "gene_symbol": "GSTM1",
     "gnomad_dataset": "gnomad_r4",
     "gnomad_sv_dataset": "gnomad_sv_r4",
-    "reference_genome": "GRCh38"
+    "reference_genome": "GRCh38",
+    "short_tandem_repeat_dataset": "gnomad_r3",
+    "include_short_tandem_repeats": true
   },
   "ENSG00000134202": {
     "gene_symbol": "GSTM3",
     "gnomad_dataset": "gnomad_r4",
     "gnomad_sv_dataset": "gnomad_sv_r4",
-    "reference_genome": "GRCh38"
+    "reference_genome": "GRCh38",
+    "short_tandem_repeat_dataset": "gnomad_r3",
+    "include_short_tandem_repeats": true
   },
   "ENSG00000134201": {
     "gene_symbol": "GSTM5",
     "gnomad_dataset": "gnomad_r4",
     "gnomad_sv_dataset": "gnomad_sv_r4",
-    "reference_genome": "GRCh38"
+    "reference_genome": "GRCh38",
+    "short_tandem_repeat_dataset": "gnomad_r3",
+    "include_short_tandem_repeats": true
   },
   "ENSG00000148834": {
     "gene_symbol": "GSTO1",
     "gnomad_dataset": "gnomad_r4",
     "gnomad_sv_dataset": "gnomad_sv_r4",
-    "reference_genome": "GRCh38"
+    "reference_genome": "GRCh38",
+    "short_tandem_repeat_dataset": "gnomad_r3",
+    "include_short_tandem_repeats": true
   },
   "ENSG00000133433": {
     "gene_symbol": "GSTT2B",
     "gnomad_dataset": "gnomad_r4",
     "gnomad_sv_dataset": "gnomad_sv_r4",
-    "reference_genome": "GRCh38"
+    "reference_genome": "GRCh38",
+    "short_tandem_repeat_dataset": "gnomad_r3",
+    "include_short_tandem_repeats": true
   },
   "ENSG00000243955": {
     "gene_symbol": "GSTA1",
     "gnomad_dataset": "gnomad_r4",
     "gnomad_sv_dataset": "gnomad_sv_r4",
-    "reference_genome": "GRCh38"
+    "reference_genome": "GRCh38",
+    "short_tandem_repeat_dataset": "gnomad_r3",
+    "include_short_tandem_repeats": true
   },
   "ENSG00000174156": {
     "gene_symbol": "GSTA3",
     "gnomad_dataset": "gnomad_r4",
     "gnomad_sv_dataset": "gnomad_sv_r4",
-    "reference_genome": "GRCh38"
+    "reference_genome": "GRCh38",
+    "short_tandem_repeat_dataset": "gnomad_r3",
+    "include_short_tandem_repeats": true
   },
   "ENSG00000170899": {
     "gene_symbol": "GSTA4",
     "gnomad_dataset": "gnomad_r4",
     "gnomad_sv_dataset": "gnomad_sv_r4",
-    "reference_genome": "GRCh38"
+    "reference_genome": "GRCh38",
+    "short_tandem_repeat_dataset": "gnomad_r3",
+    "include_short_tandem_repeats": true
   },
   "ENSG00000182793": {
     "gene_symbol": "GSTA5",
     "gnomad_dataset": "gnomad_r4",
     "gnomad_sv_dataset": "gnomad_sv_r4",
-    "reference_genome": "GRCh38"
+    "reference_genome": "GRCh38",
+    "short_tandem_repeat_dataset": "gnomad_r3",
+    "include_short_tandem_repeats": true
   },
   "ENSG00000213366": {
     "gene_symbol": "GSTM2",
     "gnomad_dataset": "gnomad_r4",
     "gnomad_sv_dataset": "gnomad_sv_r4",
-    "reference_genome": "GRCh38"
+    "reference_genome": "GRCh38",
+    "short_tandem_repeat_dataset": "gnomad_r3",
+    "include_short_tandem_repeats": true
   },
   "ENSG00000168765": {
     "gene_symbol": "GSTM4",
     "gnomad_dataset": "gnomad_r4",
     "gnomad_sv_dataset": "gnomad_sv_r4",
-    "reference_genome": "GRCh38"
+    "reference_genome": "GRCh38",
+    "short_tandem_repeat_dataset": "gnomad_r3",
+    "include_short_tandem_repeats": true
   },
   "ENSG00000065621": {
     "gene_symbol": "GSTO2",
     "gnomad_dataset": "gnomad_r4",
     "gnomad_sv_dataset": "gnomad_sv_r4",
-    "reference_genome": "GRCh38"
+    "reference_genome": "GRCh38",
+    "short_tandem_repeat_dataset": "gnomad_r3",
+    "include_short_tandem_repeats": true
   },
   "ENSG00000084207": {
     "gene_symbol": "GSTP1",
     "gnomad_dataset": "gnomad_r4",
     "gnomad_sv_dataset": "gnomad_sv_r4",
-    "reference_genome": "GRCh38"
+    "reference_genome": "GRCh38",
+    "short_tandem_repeat_dataset": "gnomad_r3",
+    "include_short_tandem_repeats": true
   },
   "ENSG00000099984": {
     "gene_symbol": "GSTT2",
     "gnomad_dataset": "gnomad_r4",
     "gnomad_sv_dataset": "gnomad_sv_r4",
-    "reference_genome": "GRCh38"
+    "reference_genome": "GRCh38",
+    "short_tandem_repeat_dataset": "gnomad_r3",
+    "include_short_tandem_repeats": true
   },
   "ENSG00000100577": {
     "gene_symbol": "GSTZ1",
     "gnomad_dataset": "gnomad_r4",
     "gnomad_sv_dataset": "gnomad_sv_r4",
-    "reference_genome": "GRCh38"
+    "reference_genome": "GRCh38",
+    "short_tandem_repeat_dataset": "gnomad_r3",
+    "include_short_tandem_repeats": true
+  },
+  "ENSG00000244067": {  // i discovered this one on hugo
+    "gene_symbol": "GSTA2",
+    "gnomad_dataset": "gnomad_r4",
+    "gnomad_sv_dataset": "gnomad_sv_r4",
+    "reference_genome": "GRCh38",
+    "short_tandem_repeat_dataset": "gnomad_r3",
+    "include_short_tandem_repeats": true
+  },
+  "ENSG00000276950": {  // found on hugo, seems to be entirely intronic on gnomad
+    "gene_symbol": "GSTT4",
+    "gnomad_dataset": "gnomad_r4",
+    "gnomad_sv_dataset": "gnomad_sv_r4",
+    "reference_genome": "GRCh38",
+    "short_tandem_repeat_dataset": "gnomad_r3",
+    "include_short_tandem_repeats": true
+  },
+  "ENSG00000197448": {  // found on hugo
+    "gene_symbol": "GSTK1",
+    "gnomad_dataset": "gnomad_r4",
+    "gnomad_sv_dataset": "gnomad_sv_r4",
+    "reference_genome": "GRCh38",
+    "short_tandem_repeat_dataset": "gnomad_r3",
+    "include_short_tandem_repeats": true
   }
 }

@@ -24,6 +24,8 @@ class GnomadGeneConfig(BaseModel):
     gnomad_dataset: str = Field(min_length=1)
     gnomad_sv_dataset: str | None = Field(default=None, min_length=1)
     reference_genome: str = Field(min_length=1)
+    short_tandem_repeat_dataset: str = Field(min_length=1)
+    include_short_tandem_repeats: bool
 
 
 class GnomadConfig(BaseModel):

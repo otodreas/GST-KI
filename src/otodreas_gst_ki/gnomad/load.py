@@ -6,7 +6,6 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from importlib.metadata import version
-from importlib.resources import files
 from pathlib import Path
 from typing import Any
 
@@ -29,9 +28,9 @@ from graphql import (
     validate,
 )
 
-logger = logging.getLogger(__name__)
+from otodreas_gst_ki.gnomad.queries import SCHEMA_FILE
 
-_SCHEMA_FILE = files("otodreas_gst_ki.gnomad").joinpath("gnomad_api/schema.graphql")
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -205,7 +204,7 @@ def _load_graphql_schema(
         schema_bytes = schema_path.read_bytes()
         schema_source = "response_bundle"
     else:
-        schema_bytes = _SCHEMA_FILE.read_bytes()
+        schema_bytes = SCHEMA_FILE.read_bytes()
         schema_source = "package_fallback"
         logger.warning(
             "No schema.graphql in %s; using the package schema as a legacy fallback",

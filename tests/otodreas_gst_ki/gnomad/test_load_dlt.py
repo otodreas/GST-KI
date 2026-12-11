@@ -1,11 +1,10 @@
 import json
-from importlib.resources import files
 
 import duckdb
 import pytest
 from dlt.pipeline.exceptions import PipelineStepFailed
 
-from otodreas_gst_ki.gnomad import load_dlt
+from otodreas_gst_ki.gnomad import load_dlt, queries
 
 _QUERY = (
     "query Gene($geneId: String!, $referenceGenome: ReferenceGenomeId!) { "
@@ -25,11 +24,7 @@ _QUERY = (
 def _write_bundle(directory):
     directory.mkdir()
     (directory / "queries.graphql").write_text(_QUERY, encoding="utf-8")
-    (directory / "schema.graphql").write_bytes(
-        files("otodreas_gst_ki.gnomad")
-        .joinpath("gnomad_api/schema.graphql")
-        .read_bytes()
-    )
+    (directory / "schema.graphql").write_bytes(queries.SCHEMA_FILE.read_bytes())
     gene_id = "ENSG00000065621"
     responses = {
         "Gene": {

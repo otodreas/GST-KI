@@ -1,11 +1,10 @@
 import json
-from importlib.resources import files
 
 import duckdb
 import polars as pl
 import pytest
 
-from otodreas_gst_ki.gnomad import db, load
+from otodreas_gst_ki.gnomad import db, load, queries
 
 
 def _write_bundle(tmp_path, responses):
@@ -25,11 +24,7 @@ def _write_bundle(tmp_path, responses):
     )
     (tmp_path / "queries.graphql").write_text(query, encoding="utf-8")
     schema_path = tmp_path / "schema.graphql"
-    schema_path.write_bytes(
-        files("otodreas_gst_ki.gnomad")
-        .joinpath("gnomad_api/schema.graphql")
-        .read_bytes()
-    )
+    schema_path.write_bytes(queries.SCHEMA_FILE.read_bytes())
     (tmp_path / "responses.jsonl").write_text(
         "".join(
             json.dumps(

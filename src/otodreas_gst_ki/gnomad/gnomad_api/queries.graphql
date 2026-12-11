@@ -1,51 +1,76 @@
-query Gene($geneId: String!, $referenceGenome: ReferenceGenomeId!) {
-    gene(gene_id: $geneId, reference_genome: $referenceGenome) {
+query Gene($geneId: String, $geneSymbol: String, $referenceGenome: ReferenceGenomeId!) {
+  gene(gene_id: $geneId, gene_symbol: $geneSymbol, reference_genome: $referenceGenome) {
     gene_id
     symbol
     canonical_transcript_id
-    flags
     gnomad_constraint {
-        exp_syn
-        obs_syn
-        exp_mis
-        obs_mis
+      exp_mis
+      exp_syn
+      obs_mis
+      obs_syn
     }
-    }
+  }
 }
 
-query SNV(
-    $geneId: String!,
-    $datasetId: DatasetId!,
-    $referenceGenome: ReferenceGenomeId!
-) {
-    gene(gene_id: $geneId, reference_genome: $referenceGenome) {
+query VariantsInGene($geneId: String!, $datasetId: DatasetId!, $referenceGenome: ReferenceGenomeId!) {
+  meta {
+    clinvar_release_date
+  }
+  gene(gene_id: $geneId, reference_genome: $referenceGenome) {
+    clinvar_variants {
+      variant_id
+      reference_genome
+      chrom
+      pos
+      ref
+      alt
+      clinical_significance
+      clinvar_variation_id
+      gnomad {
+        exome {
+          ac
+          an
+          filters
+        }
+        genome {
+          ac
+          an
+          filters
+        }
+      }
+      gold_stars
+      hgvsc
+      hgvsp
+      in_gnomad
+      major_consequence
+      pos
+      review_status
+      transcript_id
+    }
     variants(dataset: $datasetId) {
-        variant_id
-        pos
-        rsids
-        transcript_id
-        consequence
-        hgvsc
-        hgvsp
-        lof
-        flags
-        exome { ac an af filters }
-        genome { ac an af filters }
-        joint { ac an filters }
+      variant_id
+      consequence
+      rsids
+      transcript_id
+      exome {
+        filters
+      }
+      genome {
+        filters
+      }
+      joint {
+        ac
+        an
+      }
     }
-    }
+  }
 }
 
-query SV(
-    $geneId: String!,
-    $structuralVariantDatasetId: StructuralVariantDatasetId!,
-    $referenceGenome: ReferenceGenomeId!
-) {
-    gene(gene_id: $geneId, reference_genome: $referenceGenome) {
-    structural_variants(dataset: $structuralVariantDatasetId) {
-        variant_id
-        consequence
-        filters
+query StructuralVariantsInGene($datasetId: StructuralVariantDatasetId!, $geneId: String!, $referenceGenome: ReferenceGenomeId!) {
+  gene(gene_id: $geneId, reference_genome: $referenceGenome) {
+    structural_variants(dataset: $datasetId) {
+      variant_id
+      filters
     }
-    }
+  }
 }

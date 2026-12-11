@@ -14,6 +14,8 @@ def test_loads_typed_gene_config():
     assert config.genes["ENSG00000184674"].gnomad_dataset == "gnomad_r2_1"
     assert config.genes["ENSG00000184674"].gnomad_sv_dataset == "gnomad_sv_r2_1"
     assert config.genes["ENSG00000184674"].reference_genome == "GRCh37"
+    assert config.genes["ENSG00000184674"].short_tandem_repeat_dataset == "gnomad_r3"
+    assert not config.genes["ENSG00000184674"].include_short_tandem_repeats
 
 
 def test_bad_config():

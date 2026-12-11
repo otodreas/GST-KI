@@ -17,30 +17,21 @@ RESPONSE_FILENAME = "responses.jsonl"
 
 def load_gnomad_responses(
     input_path: str | Path,
-    database_path: str | Path,
-) -> Path:
+    connection: duckdb.DuckDBPyConnection,
+) -> None:
     source = _response_file(input_path)
-    destination = Path(database_path)
-    if destination.suffix.lower() != ".duckdb":
-        raise ValueError(
-            f"DuckDB database path must have a '.duckdb' suffix: {destination}"
-        )
-
     rows_by_table = _load_jsonl(source)
     frames = flatten.create_dataframes(rows_by_table)
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    with duckdb.connect(str(destination)) as connection:
-        _write_frames(connection, frames)
+    _write_frames(connection, frames)
 
     logger.info(
-        "Loaded gnomAD responses from %s into %s: genes=%d, snvs=%d, svs=%d",
+        "Loaded gnomAD responses from %s into in-memory DuckDB: "
+        "genes=%d, snvs=%d, svs=%d",
         source,
-        destination,
         len(rows_by_table["gene"]),
         len(rows_by_table["snv"]),
         len(rows_by_table["sv"]),
     )
-    return destination
 
 
 def _load_jsonl(source: Path) -> dict[str, list[dict[str, Any]]]:

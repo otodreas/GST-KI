@@ -1,6 +1,8 @@
 # Instructions for coding agents
 
-## Code execution
+## General instructions
+
+### Code execution
 
 - Always execute in the terminal with `uv run ...` when applicable. Examples include
   - `uv run main.py`
@@ -8,19 +10,19 @@
   - `uv run ./refresh_gnomad_api_schema.sh`
   - `uv run pre-commit install`
 
-## File modification
+### File modification
 - **Always** ask before modifying, overwriting or deleting an existing file that git doesn't track, unless you created it during this task. To check, run `git ls-files --error-unmatch -- <path>`. A non-zero exit means git isn't tracking it (this includes ignored files).
   - Exception: the log file at the path in `$OTODREAS_GST_KI_LOG_FILE`. You may read it, and you may run code in development environments that appends to it. Don't edit, truncate or delete it, and don't set or change `OTODREAS_GST_KI_LOG_FILE`, without asking.
 
-## Logging
+### Logging
 Python logging is configured in [`__init__.py`](src/otodreas_gst_ki/__init__.py) and [`_logging.py`](src/otodreas_gst_ki/_logging.py) such that logs write to the filename set by an env variable. Ensure that you log useful information when writing Python code in the library.
 
-## Type checking, linting, and formatting
+### Type checking, linting, and formatting
 - Use `uvx ty check` to execute type checking on Python code. There is currently no pre-commit hook configured with ty, so please run this manually when you change Python code. If I'm currently working on something manually, it might fail, which is fine, but code you write and commit should pass.
   - Since notebooks are ignored for this project according to [`pyproject.toml`](pyproject.toml), I typically only check notebooks when I'm shipping them as deliverables to outsiders. For instance, `uvx ty check notebooks/global_gst_variability.ipynb` passes since that notebook was delivered to my supervisors. Apply the same philosophy when working with notebooks: only check those that are otherwise finished and ready to present to someone other than me.
 - Use `uv run ruff check --fix` for linting and `uv run ruff format` for formatting. Use those two commands and let them lint and format your work, rather than doing them as dry runs and then adjusting code yourself.
 
-## Style
+### Style
 
 - Write public functions at the top of Python files, and helpers below, and helpers to those helpers below. Files should follow the "stepdown rule".
   - As this codebase started without that rule in place, you might encounter code that reads bottom-up. Do not switch the order around unless specifically asked to.
@@ -55,16 +57,16 @@ print(result)
 - When mentioning files in markdown, the display text should be wrapped in backticks and only reference the name of the file, not the parents. For instance, [`__init__.py`](src/otodreas_gst_ki/__init__.py). Directories should show a trailing slash [`otodreas_gst_ki/`](src/otodreas_gst_ki/). Check that the paths resolve so that the links are clickable.
 - Use pathlib for filepaths instead of strings, and prefer pathlib over os where their functionality overlaps. Compatibility with Windows is important.
 
-## Tests
+### Tests
 
 - One test file per file in [`otodreas_gst_ki/`](src/otodreas_gst_ki/)
 - If tests are failing at the start of an agent session, don't attempt to fix them unless explicitly instructed. Failing tests can be left intentionally by me to remind me to return to a problem later. Only focus on tests relevant to the task or tests you've written in conjunction with the task
 
-## Backwards compatibility
+### Backwards compatibility
 
 - When implementing new features, do not assume that you need to keep supporting old workflows. If you find yourself making changes and also building to keep old features live, ask if you can drop support. I often use agents to test out new ideas and am not concerned with breaking support.
 
-## Documentation
+### Documentation
 
 - Only write docstrings if explicitly asked to write them for a given function. Otherwise, avoid writing docstrings.
 - I may ask you to produce a multi-line docstring for an outward-facing function. If I do, the focus is to write a clear description of a function in the NumPy style:
@@ -100,3 +102,9 @@ def load_gnomad_config(fp: Path | str) -> GnomadConfig:
 ```sh
 uv run numpydoc lint <file>
 ```
+
+## Codebase specific instructions
+
+### Working with gnomAD data
+
+When working with data fetched from the gnomAD API, there will often be a timestamped folder in the repo containing a `jsonl` file with one line per api request. You should treat the most recent API pull as your source of truth when writing downstream code since I periodically rerun fetch.

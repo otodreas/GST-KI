@@ -97,7 +97,7 @@ def _fetch_gene(
     http_client: HttpClient,
     api_url: str,
     gene_id: str,
-    config: GnomadGeneConfig,
+    gene_config: GnomadGeneConfig,
     query_operations: tuple[QueryOperation, ...],
     request_delay: float,
     output_file: Path,
@@ -107,22 +107,22 @@ def _fetch_gene(
         if query.name == "Gene":
             variables = {
                 "geneId": gene_id,
-                "geneSymbol": config.gene_symbol,
-                "referenceGenome": config.reference_genome,
+                "geneSymbol": gene_config.gene_symbol,
+                "referenceGenome": gene_config.reference_genome,
             }
         elif query.name == "VariantsInGene":
             variables = {
                 "geneId": gene_id,
-                "datasetId": config.gnomad_dataset,
-                "referenceGenome": config.reference_genome,
+                "datasetId": gene_config.gnomad_dataset,
+                "referenceGenome": gene_config.reference_genome,
             }
         elif query.name == "StructuralVariantsInGene":
-            if config.gnomad_sv_dataset is None:
+            if gene_config.gnomad_sv_dataset is None:
                 continue
             variables = {
                 "geneId": gene_id,
-                "datasetId": config.gnomad_sv_dataset,
-                "referenceGenome": config.reference_genome,
+                "datasetId": gene_config.gnomad_sv_dataset,
+                "referenceGenome": gene_config.reference_genome,
             }
         else:
             raise ValueError(f"Unsupported per-gene query operation {query.name!r}")

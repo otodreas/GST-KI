@@ -1,26 +1,141 @@
+import json
+
+import duckdb
 import polars as pl
 import pytest
 
-from otodreas_gst_ki.gnomad import flatten
+from otodreas_gst_ki.gnomad import flatten, load
 
 
-def test_flatten_record_routes_each_operation(monkeypatch):
-    monkeypatch.setattr(flatten, "_flatten_gene", lambda record: [{"gene": record}])
-    monkeypatch.setattr(flatten, "_flatten_snvs", lambda record: [{"snv": record}])
-    monkeypatch.setattr(flatten, "_flatten_svs", lambda record: [{"sv": record}])
+def test_jsonl_records_are_written_to_operation_tables(tmp_path):
+    records = [
+        {
+            "gene_id": "ENSG1",
+            "operation": "Gene",
+            "response": {
+                "data": {
+                    "gene": {
+                        "gene_id": "ENSG1",
+                        "symbol": "GSTO2",
+                        "canonical_transcript_id": "ENST1",
+                        "gnomad_constraint": {
+                            "exp_mis": 297.8,
+                            "exp_syn": 80.4,
+                            "obs_mis": 125,
+                            "obs_syn": 76,
+                        },
+                    }
+                }
+            },
+        },
+        {
+            "gene_id": "ENSG1",
+            "operation": "VariantsInGene",
+            "response": {
+                "data": {
+                    "gene": {
+                        "clinvar_variants": [
+                            {
+                                "variant_id": "1-100-A-G",
+                                "reference_genome": "GRCh38",
+                                "chrom": "1",
+                                "pos": 100,
+                                "ref": "A",
+                                "alt": "G",
+                                "clinical_significance": "Pathogenic",
+                                "clinvar_variation_id": "123",
+                                "gold_stars": 2,
+                                "in_gnomad": True,
+                                "major_consequence": "missense_variant",
+                                "review_status": "reviewed",
+                                "transcript_id": "ENST_CV",
+                            },
+                            {
+                                "variant_id": "1-150-C-T",
+                                "reference_genome": "GRCh38",
+                                "chrom": "1",
+                                "pos": 150,
+                                "ref": "C",
+                                "alt": "T",
+                                "clinical_significance": "Benign",
+                                "clinvar_variation_id": "456",
+                                "gold_stars": 1,
+                                "in_gnomad": False,
+                                "major_consequence": "synonymous_variant",
+                                "review_status": "criteria_provided",
+                                "transcript_id": "ENST_CV2",
+                            },
+                        ],
+                        "variants": [
+                            {
+                                "variant_id": "1-100-A-G",
+                                "consequence": "missense_variant",
+                                "rsids": ["rs123"],
+                                "transcript_id": "ENST1",
+                                "ref": "A",
+                                "alt": "G",
+                                "exome": {"filters": []},
+                                "genome": None,
+                            },
+                            {
+                                "variant_id": "1-200-G-C",
+                                "consequence": "synonymous_variant",
+                                "rsids": [],
+                                "transcript_id": "ENST2",
+                                "ref": "G",
+                                "alt": "C",
+                                "exome": None,
+                                "genome": {"filters": ["FAIL"]},
+                            },
+                        ],
+                    }
+                }
+            },
+        },
+        {
+            "gene_id": "ENSG1",
+            "operation": "StructuralVariantsInGene",
+            "response": {
+                "data": {
+                    "gene": {
+                        "structural_variants": [
+                            {"variant_id": "DEL_1_100_200", "filters": ["PASS"]}
+                        ]
+                    }
+                }
+            },
+        },
+    ]
+    source = tmp_path / "responses.jsonl"
+    source.write_text(
+        "".join(json.dumps(record) + "\n" for record in records),
+        encoding="utf-8",
+    )
 
-    assert flatten.flatten_record({"operation": "Gene"}) == (
-        "gene",
-        [{"gene": {"operation": "Gene"}}],
-    )
-    assert flatten.flatten_record({"operation": "VariantsInGene"}) == (
-        "snv",
-        [{"snv": {"operation": "VariantsInGene"}}],
-    )
-    assert flatten.flatten_record({"operation": "StructuralVariantsInGene"}) == (
-        "sv",
-        [{"sv": {"operation": "StructuralVariantsInGene"}}],
-    )
+    with duckdb.connect(":memory:") as connection:
+        load.load_gnomad_responses(source, connection)
+
+        assert connection.execute("SHOW TABLES").fetchall() == [
+            ("gene",),
+            ("snv",),
+            ("sv",),
+        ]
+        assert connection.execute(
+            "SELECT gene_id, symbol, gnomad_constraint__exp_mis FROM gene"
+        ).fetchall() == [("ENSG1", "GSTO2", 297.8)]
+        assert connection.execute(
+            "SELECT clinvar_variants__variant_id, variant_id, "
+            "clinvar_variants__clinical_significance, consequence, "
+            "exome__filters, genome__filters "
+            "FROM snv ORDER BY COALESCE(variant_id, clinvar_variants__variant_id)"
+        ).fetchall() == [
+            ("1-100-A-G", "1-100-A-G", "Pathogenic", "missense_variant", [], None),
+            ("1-150-C-T", None, "Benign", None, None, None),
+            (None, "1-200-G-C", None, "synonymous_variant", None, ["FAIL"]),
+        ]
+        assert connection.execute("SELECT variant_id, filters FROM sv").fetchall() == [
+            ("DEL_1_100_200", ["PASS"])
+        ]
 
 
 def test_create_dataframes_applies_schemas_to_empty_and_populated_tables(

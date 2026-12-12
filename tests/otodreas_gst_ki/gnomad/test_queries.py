@@ -52,19 +52,12 @@ def test_query_resource_requests_pipeline_fields_and_validates():
         "alt",
         "clinical_significance",
         "clinvar_variation_id",
-        "gnomad",
         "gold_stars",
-        "hgvsc",
-        "hgvsp",
         "in_gnomad",
         "major_consequence",
         "review_status",
         "transcript_id",
     }
-    clinvar_gnomad_fields = _fields(clinvar_fields["gnomad"].selection_set)
-    assert set(clinvar_gnomad_fields) == {"exome", "genome"}
-    for sequencing_type in clinvar_gnomad_fields.values():
-        assert set(_fields(sequencing_type.selection_set)) == {"ac", "an", "filters"}
 
     variants_fields = _fields(gene_variant_fields["variants"].selection_set)
     assert set(variants_fields) == {
@@ -72,15 +65,15 @@ def test_query_resource_requests_pipeline_fields_and_validates():
         "consequence",
         "rsids",
         "transcript_id",
+        "ref",
+        "alt",
         "exome",
         "genome",
-        "joint",
     }
     for sequencing_type in ("exome", "genome"):
         assert set(_fields(variants_fields[sequencing_type].selection_set)) == {
             "filters"
         }
-    assert set(_fields(variants_fields["joint"].selection_set)) == {"ac", "an"}
 
     structural_variants = _fields(operations["StructuralVariantsInGene"].selection_set)[
         "gene"

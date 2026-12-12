@@ -7,17 +7,46 @@ import polars as pl
 TABLE_SCHEMAS: dict[str, pl.Schema] = {
     "gene": pl.Schema(
         {
-            # TODO: Add flattened gene columns and their Polars types.
+            "gene_id": pl.String(),
+            "symbol": pl.String(),
+            "canonical_transcript_id": pl.String(),
+            "gnomad_constraint__exp_mis": pl.Float64(),
+            "gnomad_constraint__exp_syn": pl.Float64(),
+            "gnomad_constraint__obs_mis": pl.Int64(),
+            "gnomad_constraint__obs_syn": pl.Int64(),
         }
     ),
     "snv": pl.Schema(
         {
-            # TODO: Add flattened SNV columns and their Polars types.
+            "clinvar_variants__variant_id": pl.String(),
+            "clinvar_variants__reference_genome": pl.String(),
+            "clinvar_variants__chrom": pl.String(),
+            "clinvar_variants__pos": pl.UInt64(),
+            "clinvar_variants__ref": pl.String(),
+            "clinvar_variants__alt": pl.String(),
+            "clinvar_variants__clinical_significance": pl.String(),
+            "clinvar_variants__clinvar_variation_id": pl.String(),
+            "clinvar_variants__gold_stars": pl.UInt8(),
+            "clinvar_variants__in_gnomad": pl.Boolean(),
+            "clinvar_variants__major_consequence": pl.String(),
+            "clinvar_variants__review_status": pl.String(),
+            "clinvar__transcript_id": pl.String(),
+            # "clinvar_release_date": pl.String(),
+            "variant_id": pl.String(),
+            "consequence": pl.String(),
+            "rsids": pl.List(pl.String()),
+            "transcript_id": pl.String(),
+            "ref": pl.String(),
+            "alt": pl.String(),
+            "exome__filters": pl.List(pl.String()),
+            "genome__filters": pl.List(pl.String),
         }
     ),
     "sv": pl.Schema(
         {
-            # TODO: Add flattened SV columns and their Polars types.
+            "gene_id": pl.String(),
+            "variant_id": pl.String(),
+            "filters": pl.List(pl.String()),
         }
     ),
 }
@@ -63,15 +92,130 @@ def create_dataframes(
 
 # TODO: be sure to throw clear errors if flatten doesnt work with the raw response
 def _flatten_gene(record: dict[str, Any]) -> list[dict[str, Any]]:
-    # TODO: Return one flattened row for this gene response.
-    raise NotImplementedError("Implement gene response flattening")
+    gene = record["response"]["data"]["gene"]
+    constraint = gene["gnomad_constraint"]
+
+    return [
+        {
+            "gene_id": gene["gene_id"],
+            "symbol": gene["symbol"],
+            "canonical_transcript_id": gene["canonical_transcript_id"],
+            "gnomad_constraint__exp_mis": (
+                constraint["exp_mis"] if constraint is not None else None
+            ),
+            "gnomad_constraint__exp_syn": (
+                constraint["exp_syn"] if constraint is not None else None
+            ),
+            "gnomad_constraint__obs_mis": (
+                constraint["obs_mis"] if constraint is not None else None
+            ),
+            "gnomad_constraint__obs_syn": (
+                constraint["obs_syn"] if constraint is not None else None
+            ),
+        }
+    ]
 
 
 def _flatten_snvs(record: dict[str, Any]) -> list[dict[str, Any]]:
-    # TODO: Return one flattened row per SNV in this response.
-    raise NotImplementedError("Implement SNV response flattening")
+    gene = record["response"]["data"]["gene"]
+    clinvar_variants = gene["clinvar_variants"]
+    variants = gene["variants"]
+    clinvar_by_variant_id: dict[str, list[dict[str, Any]]] = {}
+    for clinvar_variant in clinvar_variants:
+        clinvar_by_variant_id.setdefault(clinvar_variant["variant_id"], []).append(
+            clinvar_variant
+        )
+
+    variant_ids = {variant["variant_id"] for variant in variants}
+    flattened_rows = []
+    for variant in variants:
+        clinvar_matches = clinvar_by_variant_id.get(variant["variant_id"], [])
+        if not clinvar_matches:
+            flattened_rows.append(_flatten_snv_pair(None, variant))
+            continue
+        for clinvar_variant in clinvar_matches:
+            flattened_rows.append(_flatten_snv_pair(clinvar_variant, variant))
+
+    for clinvar_variant in clinvar_variants:
+        if clinvar_variant["variant_id"] not in variant_ids:
+            flattened_rows.append(_flatten_snv_pair(clinvar_variant, None))
+
+    return flattened_rows
 
 
 def _flatten_svs(record: dict[str, Any]) -> list[dict[str, Any]]:
-    # TODO: Return one flattened row per SV in this response.
-    raise NotImplementedError("Implement SV response flattening")
+    flattened_dicts = []
+    for sv in record["response"]["data"]["gene"]["structural_variants"]:
+        flattened_dicts.append(
+            {
+                "gene_id": record["gene_id"],
+                "variant_id": sv["variant_id"],
+                "filters": sv["filters"],
+            }
+        )
+
+    return flattened_dicts
+
+
+def _flatten_snv_pair(
+    clinvar_variant: dict[str, Any] | None,
+    variant: dict[str, Any] | None,
+) -> dict[str, Any]:
+    exome = variant["exome"] if variant is not None else None
+    genome = variant["genome"] if variant is not None else None
+
+    return {
+        "clinvar_variants__variant_id": (
+            clinvar_variant["variant_id"] if clinvar_variant is not None else None
+        ),
+        "clinvar_variants__reference_genome": (
+            clinvar_variant["reference_genome"] if clinvar_variant is not None else None
+        ),
+        "clinvar_variants__chrom": (
+            clinvar_variant["chrom"] if clinvar_variant is not None else None
+        ),
+        "clinvar_variants__pos": (
+            clinvar_variant["pos"] if clinvar_variant is not None else None
+        ),
+        "clinvar_variants__ref": (
+            clinvar_variant["ref"] if clinvar_variant is not None else None
+        ),
+        "clinvar_variants__alt": (
+            clinvar_variant["alt"] if clinvar_variant is not None else None
+        ),
+        "clinvar_variants__clinical_significance": (
+            clinvar_variant["clinical_significance"]
+            if clinvar_variant is not None
+            else None
+        ),
+        "clinvar_variants__clinvar_variation_id": (
+            clinvar_variant["clinvar_variation_id"]
+            if clinvar_variant is not None
+            else None
+        ),
+        "clinvar_variants__gold_stars": (
+            clinvar_variant["gold_stars"] if clinvar_variant is not None else None
+        ),
+        "clinvar_variants__in_gnomad": (
+            clinvar_variant["in_gnomad"] if clinvar_variant is not None else None
+        ),
+        "clinvar_variants__major_consequence": (
+            clinvar_variant["major_consequence"]
+            if clinvar_variant is not None
+            else None
+        ),
+        "clinvar_variants__review_status": (
+            clinvar_variant["review_status"] if clinvar_variant is not None else None
+        ),
+        "clinvar__transcript_id": (
+            clinvar_variant["transcript_id"] if clinvar_variant is not None else None
+        ),
+        "variant_id": variant["variant_id"] if variant is not None else None,
+        "consequence": variant["consequence"] if variant is not None else None,
+        "rsids": variant["rsids"] if variant is not None else None,
+        "transcript_id": variant["transcript_id"] if variant is not None else None,
+        "ref": variant["ref"] if variant is not None else None,
+        "alt": variant["alt"] if variant is not None else None,
+        "exome__filters": exome["filters"] if exome is not None else None,
+        "genome__filters": genome["filters"] if genome is not None else None,
+    }

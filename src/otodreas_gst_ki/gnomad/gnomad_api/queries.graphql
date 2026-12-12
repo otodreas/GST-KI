@@ -26,24 +26,23 @@ query VariantsInGene($geneId: String!, $datasetId: DatasetId!, $referenceGenome:
       alt
       clinical_significance
       clinvar_variation_id
-      gnomad {
-        exome {
-          ac
-          an
-          filters
-        }
-        genome {
-          ac
-          an
-          filters
-        }
-      }
+      # gnomad {  # these gnomad values can be enabled for easy cross referencing
+      #   exome {
+      #     ac
+      #     an
+      #     filters
+      #   }
+      #   genome {
+      #     ac
+      #     an
+      #     filters
+      #   }
+      # }
       gold_stars
-      hgvsc
-      hgvsp
+      # hgvsc
+      # hgvsp
       in_gnomad
       major_consequence
-      pos
       review_status
       transcript_id
     }
@@ -52,16 +51,18 @@ query VariantsInGene($geneId: String!, $datasetId: DatasetId!, $referenceGenome:
       consequence
       rsids
       transcript_id
+      ref
+      alt
       exome {
         filters
       }
       genome {
         filters
       }
-      joint {
-        ac
-        an
-      }
+      # joint {
+      #   ac
+      #   an
+      # }
     }
   }
 }

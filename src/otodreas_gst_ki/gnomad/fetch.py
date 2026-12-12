@@ -82,11 +82,13 @@ def _write_response(
     output_file: Path,
     gene_id: str,
     query: QueryOperation,
+    variables: dict[str, str | bool | None],
     response: dict[str, Any],
 ) -> None:
     record = {
         "gene_id": gene_id,
         "operation": query.name,
+        "variables": variables,
         "response": response,
     }
     with output_file.open("a", encoding="utf-8") as file:
@@ -133,7 +135,7 @@ def _fetch_gene(
             query,
             variables,
         )
-        _write_response(output_file, gene_id, query, response)
+        _write_response(output_file, gene_id, query, variables, response)
         if request_delay:
             time.sleep(request_delay)
 

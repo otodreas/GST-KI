@@ -120,6 +120,23 @@ def test_fetch_genes_writes_raw_responses_and_graphql_copies(monkeypatch, tmp_pa
     assert len(response_records) == len(operation_names)
     assert all(record["gene_id"] == "ENSG00000184674" for record in response_records)
     assert [record["operation"] for record in response_records] == operation_names
+    assert [record["variables"] for record in response_records] == [
+        {
+            "geneId": "ENSG00000184674",
+            "geneSymbol": "GSTT1",
+            "referenceGenome": "GRCh37",
+        },
+        {
+            "geneId": "ENSG00000184674",
+            "datasetId": "gnomad_r2_1",
+            "referenceGenome": "GRCh37",
+        },
+        {
+            "geneId": "ENSG00000184674",
+            "datasetId": "gnomad_sv_r2_1",
+            "referenceGenome": "GRCh37",
+        },
+    ]
     assert all("response" in record for record in response_records)
     assert jsonl_text.endswith("\n")
     gene_response = response_records[0]["response"]

@@ -39,7 +39,7 @@ TABLE_SCHEMAS: dict[str, pl.Schema] = {
             "ref": pl.String(),
             "alt": pl.String(),
             "exome__filters": pl.List(pl.String()),
-            "genome__filters": pl.List(pl.String),
+            "genome__filters": pl.List(pl.String()),
         }
     ),
     "sv": pl.Schema(

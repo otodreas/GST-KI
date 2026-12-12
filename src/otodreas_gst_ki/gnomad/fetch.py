@@ -3,7 +3,6 @@
 import json
 import logging
 import time
-from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -143,22 +142,9 @@ def fetch_genes(
     config: GnomadConfig,
     *,
     output_dir: Path | str,
-    gene_ids: Sequence[str] | None = None,
     api_url: str = API_URL,
     request_delay: float = DEFAULT_REQUEST_DELAY,
 ) -> Path:
-
-    selected_gene_ids = gene_ids if gene_ids is not None else config.genes
-    configured_genes = []
-    for gene_id in selected_gene_ids:
-        try:
-            gene_config = config.genes[gene_id]
-        except KeyError as error:
-            raise ValueError(
-                f"No gnomAD configuration for {gene_id!r} in {config.config_file_path}"
-            ) from error
-        configured_genes.append((gene_id, gene_config))
-
     operations_by_name = {
         operation.name: operation for operation in get_query_operations()
     }
@@ -184,23 +170,22 @@ def fetch_genes(
 
     logger.info(
         "Fetching %d configured genes from gnomAD into %s",
-        len(configured_genes),
+        len(config.genes),
         output_path,
     )
-    if configured_genes:
-        with HttpClient() as http_client:
-            if request_delay:
-                time.sleep(request_delay)
-            for gene_id, gene_config in configured_genes:
-                _fetch_gene(
-                    http_client,
-                    api_url,
-                    gene_id,
-                    gene_config,
-                    query_operations,
-                    request_delay,
-                    response_file,
-                )
+    with HttpClient() as http_client:
+        if request_delay:
+            time.sleep(request_delay)
+        for gene_id, gene_config in config.genes.items():
+            _fetch_gene(
+                http_client,
+                api_url,
+                gene_id,
+                gene_config,
+                query_operations,
+                request_delay,
+                response_file,
+            )
 
     logger.info("Saved gnomAD responses and GraphQL documents to %s", output_path)
     return output_path

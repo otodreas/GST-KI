@@ -47,6 +47,12 @@ def _two_gene_config() -> config.GnomadConfig:
     )
 
 
+def _single_gene_config() -> config.GnomadConfig:
+    two_gene_config = _two_gene_config()
+    gene_id = "ENSG00000184674"
+    return _config_for_genes({gene_id: two_gene_config.genes[gene_id]})
+
+
 class FakeResponse:
     def __init__(self, payload):
         self.payload = payload
@@ -92,9 +98,8 @@ def test_fetch_genes_writes_raw_responses_and_graphql_copies(monkeypatch, tmp_pa
     output_dir = tmp_path / "responses"
 
     result = fetch.fetch_genes(
-        _two_gene_config(),
+        _single_gene_config(),
         output_dir=output_dir,
-        gene_ids=("ENSG00000184674",),
         request_delay=0,
     )
 
@@ -195,9 +200,8 @@ def test_fetch_genes_logs_each_graphql_request(monkeypatch, tmp_path, caplog):
 
     with caplog.at_level(logging.INFO, logger="otodreas_gst_ki.gnomad.fetch"):
         fetch.fetch_genes(
-            _two_gene_config(),
+            _single_gene_config(),
             output_dir=tmp_path / "responses",
-            gene_ids=(gene_id,),
             request_delay=0,
         )
 
@@ -243,9 +247,8 @@ def test_fetch_genes_logs_failed_request(monkeypatch, tmp_path, caplog):
         pytest.raises(TimeoutError, match="simulated timeout"),
     ):
         fetch.fetch_genes(
-            _two_gene_config(),
+            _single_gene_config(),
             output_dir=tmp_path / "responses",
-            gene_ids=(gene_id,),
             request_delay=0,
         )
 
@@ -279,9 +282,8 @@ def test_fetch_writes_each_response_before_the_next_request(monkeypatch, tmp_pat
 
     with pytest.raises(TimeoutError, match="simulated timeout"):
         fetch.fetch_genes(
-            _two_gene_config(),
+            _single_gene_config(),
             output_dir=output_dir,
-            gene_ids=("ENSG00000184674",),
             request_delay=0,
         )
 
@@ -295,31 +297,6 @@ def test_fetch_writes_each_response_before_the_next_request(monkeypatch, tmp_pat
     assert len(records) == 1
     assert records[0]["gene_id"] == "ENSG00000184674"
     assert records[0]["operation"] == "Gene"
-
-
-def test_fetch_genes_writes_graphql_files_without_requests_for_empty_selection(
-    monkeypatch, tmp_path
-):
-    def fail_if_called(*_):
-        pytest.fail("No client should be created for an empty selection")
-
-    monkeypatch.setattr(fetch, "HttpClient", fail_if_called)
-    output_dir = tmp_path / "responses"
-
-    result = fetch.fetch_genes(
-        _two_gene_config(),
-        output_dir=output_dir,
-        gene_ids=(),
-        request_delay=0,
-    )
-
-    assert (result / "queries.graphql").is_file()
-    assert (result / "schema.graphql").is_file()
-    assert {path.name for path in result.iterdir()} == {
-        "responses.jsonl",
-        "queries.graphql",
-        "schema.graphql",
-    }
 
 
 def test_fetch_genes_skips_sv_operation_without_dataset(monkeypatch, tmp_path):
@@ -370,9 +347,8 @@ def test_fetch_rejects_invalid_query_before_creating_http_client(monkeypatch, tm
 
     with pytest.raises(ValueError, match="GraphQL query validation failed"):
         fetch.fetch_genes(
-            _two_gene_config(),
+            _single_gene_config(),
             output_dir=output_dir,
-            gene_ids=("ENSG00000184674",),
             request_delay=0,
         )
 
@@ -395,9 +371,8 @@ def test_fetch_raises_for_graphql_response_errors(
 
     with pytest.raises(fetch.GraphQLResponseError, match=message):
         fetch.fetch_genes(
-            _two_gene_config(),
+            _single_gene_config(),
             output_dir=tmp_path / "responses",
-            gene_ids=("ENSG00000184674",),
             request_delay=0,
         )
 
@@ -407,9 +382,8 @@ def test_fetch_allows_empty_graphql_errors_array(monkeypatch, tmp_path):
     monkeypatch.setattr(fetch, "HttpClient", lambda: http_client)
 
     fetch.fetch_genes(
-        _two_gene_config(),
+        _single_gene_config(),
         output_dir=tmp_path / "responses",
-        gene_ids=("ENSG00000184674",),
         request_delay=0,
     )
 
@@ -423,33 +397,19 @@ def test_fetch_genes_fails_if_timestamped_directory_already_exists(
             return cls(2026, 1, 2, 3, 4)
 
     monkeypatch.setattr(fetch, "datetime", FixedDatetime)
+    http_client = FakeClient()
+    monkeypatch.setattr(fetch, "HttpClient", lambda: http_client)
     output_dir = tmp_path / "responses"
-    config_for_empty_selection = _two_gene_config()
+    gene_config = _single_gene_config()
 
     fetch.fetch_genes(
-        config_for_empty_selection,
+        gene_config,
         output_dir=output_dir,
-        gene_ids=(),
         request_delay=0,
     )
     with pytest.raises(FileExistsError):
         fetch.fetch_genes(
-            config_for_empty_selection,
+            gene_config,
             output_dir=output_dir,
-            gene_ids=(),
             request_delay=0,
         )
-
-
-def test_fetch_genes_rejects_unconfigured_gene_before_writing(monkeypatch, tmp_path):
-    output_dir = tmp_path / "responses"
-
-    with pytest.raises(ValueError, match="No gnomAD configuration"):
-        fetch.fetch_genes(
-            _two_gene_config(),
-            output_dir=output_dir,
-            gene_ids=("UNKNOWN",),
-            request_delay=0,
-        )
-
-    assert not output_dir.exists()

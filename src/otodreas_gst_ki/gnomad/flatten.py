@@ -31,7 +31,7 @@ TABLE_SCHEMAS: dict[str, pl.Schema] = {
             "clinvar_variants__major_consequence": pl.String(),
             "clinvar_variants__review_status": pl.String(),
             "clinvar__transcript_id": pl.String(),
-            # "clinvar_release_date": pl.String(),
+            "clinvar_release_date": pl.String(),
             "variant_id": pl.String(),
             "consequence": pl.String(),
             "rsids": pl.List(pl.String()),
@@ -117,7 +117,9 @@ def _flatten_gene(record: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def _flatten_snvs(record: dict[str, Any]) -> list[dict[str, Any]]:
-    gene = record["response"]["data"]["gene"]
+    data = record["response"]["data"]
+    gene = data["gene"]
+    clinvar_release_date = data["meta"]["clinvar_release_date"]
     clinvar_variants = gene["clinvar_variants"]
     variants = gene["variants"]
     clinvar_by_variant_id: dict[str, list[dict[str, Any]]] = {}
@@ -131,14 +133,20 @@ def _flatten_snvs(record: dict[str, Any]) -> list[dict[str, Any]]:
     for variant in variants:
         clinvar_matches = clinvar_by_variant_id.get(variant["variant_id"], [])
         if not clinvar_matches:
-            flattened_rows.append(_flatten_snv_pair(None, variant))
+            flattened_rows.append(
+                _flatten_snv_pair(clinvar_release_date, None, variant)
+            )
             continue
         for clinvar_variant in clinvar_matches:
-            flattened_rows.append(_flatten_snv_pair(clinvar_variant, variant))
+            flattened_rows.append(
+                _flatten_snv_pair(clinvar_release_date, clinvar_variant, variant)
+            )
 
     for clinvar_variant in clinvar_variants:
         if clinvar_variant["variant_id"] not in variant_ids:
-            flattened_rows.append(_flatten_snv_pair(clinvar_variant, None))
+            flattened_rows.append(
+                _flatten_snv_pair(clinvar_release_date, clinvar_variant, None)
+            )
 
     return flattened_rows
 
@@ -158,6 +166,7 @@ def _flatten_svs(record: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def _flatten_snv_pair(
+    clinvar_release_date: str,
     clinvar_variant: dict[str, Any] | None,
     variant: dict[str, Any] | None,
 ) -> dict[str, Any]:
@@ -210,6 +219,7 @@ def _flatten_snv_pair(
         "clinvar__transcript_id": (
             clinvar_variant["transcript_id"] if clinvar_variant is not None else None
         ),
+        "clinvar_release_date": clinvar_release_date,
         "variant_id": variant["variant_id"] if variant is not None else None,
         "consequence": variant["consequence"] if variant is not None else None,
         "rsids": variant["rsids"] if variant is not None else None,

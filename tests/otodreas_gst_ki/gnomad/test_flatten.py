@@ -33,6 +33,7 @@ def test_jsonl_records_are_written_to_operation_tables(tmp_path):
             "operation": "VariantsInGene",
             "response": {
                 "data": {
+                    "meta": {"clinvar_release_date": "2026-10-11"},
                     "gene": {
                         "clinvar_variants": [
                             {
@@ -88,7 +89,7 @@ def test_jsonl_records_are_written_to_operation_tables(tmp_path):
                                 "genome": {"filters": ["FAIL"]},
                             },
                         ],
-                    }
+                    },
                 }
             },
         },
@@ -124,14 +125,30 @@ def test_jsonl_records_are_written_to_operation_tables(tmp_path):
             "SELECT gene_id, symbol, gnomad_constraint__exp_mis FROM gene"
         ).fetchall() == [("ENSG1", "GSTO2", 297.8)]
         assert connection.execute(
-            "SELECT clinvar_variants__variant_id, variant_id, "
+            "SELECT clinvar_variants__variant_id, clinvar_release_date, variant_id, "
             "clinvar_variants__clinical_significance, consequence, "
             "exome__filters, genome__filters "
             "FROM snv ORDER BY COALESCE(variant_id, clinvar_variants__variant_id)"
         ).fetchall() == [
-            ("1-100-A-G", "1-100-A-G", "Pathogenic", "missense_variant", [], None),
-            ("1-150-C-T", None, "Benign", None, None, None),
-            (None, "1-200-G-C", None, "synonymous_variant", None, ["FAIL"]),
+            (
+                "1-100-A-G",
+                "2026-10-11",
+                "1-100-A-G",
+                "Pathogenic",
+                "missense_variant",
+                [],
+                None,
+            ),
+            ("1-150-C-T", "2026-10-11", None, "Benign", None, None, None),
+            (
+                None,
+                "2026-10-11",
+                "1-200-G-C",
+                None,
+                "synonymous_variant",
+                None,
+                ["FAIL"],
+            ),
         ]
         assert connection.execute("SELECT variant_id, filters FROM sv").fetchall() == [
             ("DEL_1_100_200", ["PASS"])

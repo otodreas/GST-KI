@@ -23,20 +23,6 @@ TABLE_SCHEMAS: dict[str, pl.Schema] = {
             "gene_id": pl.String(),
             "dataset_id": pl.String(),
             "reference_genome": pl.String(),
-            "clinvar_variants__variant_id": pl.String(),
-            "clinvar_variants__reference_genome": pl.String(),
-            "clinvar_variants__chrom": pl.String(),
-            "clinvar_variants__pos": pl.UInt64(),
-            "clinvar_variants__ref": pl.String(),
-            "clinvar_variants__alt": pl.String(),
-            "clinvar_variants__clinical_significance": pl.String(),
-            "clinvar_variants__clinvar_variation_id": pl.String(),
-            "clinvar_variants__gold_stars": pl.UInt8(),
-            "clinvar_variants__in_gnomad": pl.Boolean(),
-            "clinvar_variants__major_consequence": pl.String(),
-            "clinvar_variants__review_status": pl.String(),
-            "clinvar__transcript_id": pl.String(),
-            "clinvar_release_date": pl.String(),
             "variant_id": pl.String(),
             "consequence": pl.String(),
             "rsids": pl.List(pl.String()),
@@ -45,6 +31,27 @@ TABLE_SCHEMAS: dict[str, pl.Schema] = {
             "alt": pl.String(),
             "exome__filters": pl.List(pl.String()),
             "genome__filters": pl.List(pl.String()),
+        }
+    ),
+    "clinvar": pl.Schema(
+        {
+            "gene_id": pl.String(),
+            "dataset_id": pl.String(),
+            "reference_genome": pl.String(),
+            "variant_id": pl.String(),
+            "clinvar_reference_genome": pl.String(),
+            "chrom": pl.String(),
+            "pos": pl.UInt64(),
+            "ref": pl.String(),
+            "alt": pl.String(),
+            "clinical_significance": pl.String(),
+            "clinvar_variation_id": pl.String(),
+            "gold_stars": pl.UInt8(),
+            "in_gnomad": pl.Boolean(),
+            "major_consequence": pl.String(),
+            "review_status": pl.String(),
+            "transcript_id": pl.String(),
+            "clinvar_release_date": pl.String(),
         }
     ),
     "sv": pl.Schema(
@@ -59,14 +66,17 @@ TABLE_SCHEMAS: dict[str, pl.Schema] = {
 }
 
 
-def flatten_record(record: dict[str, Any]) -> tuple[str, list[dict[str, Any]]]:
+def flatten_record(record: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
     operation = record.get("operation")
     if operation == "Gene":
-        return "gene", _flatten_gene(record)
+        return {"gene": _flatten_gene(record)}
     if operation == "VariantsInGene":
-        return "snv", _flatten_snvs(record)
+        return {
+            "snv": _flatten_snvs(record),
+            "clinvar": _flatten_clinvar(record),
+        }
     if operation == "StructuralVariantsInGene":
-        return "sv", _flatten_svs(record)
+        return {"sv": _flatten_svs(record)}
     raise ValueError(f"Unsupported gnomAD operation {operation!r}")
 
 
@@ -126,48 +136,62 @@ def _flatten_gene(record: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def _flatten_snvs(record: dict[str, Any]) -> list[dict[str, Any]]:
-    data = record["response"]["data"]
-    gene = data["gene"]
+    gene = record["response"]["data"]["gene"]
     variables = record["variables"]
-    clinvar_release_date = data["meta"]["clinvar_release_date"]
-    clinvar_variants = gene["clinvar_variants"]
     variants = gene["variants"]
-    clinvar_by_variant_id: dict[str, list[dict[str, Any]]] = {}
-    for clinvar_variant in clinvar_variants:
-        clinvar_by_variant_id.setdefault(clinvar_variant["variant_id"], []).append(
-            clinvar_variant
-        )
-
-    variant_ids = {variant["variant_id"] for variant in variants}
     flattened_rows = []
     for variant in variants:
-        clinvar_matches = clinvar_by_variant_id.get(variant["variant_id"], [])
-        if not clinvar_matches:
-            flattened_rows.append(
-                _flatten_snv_pair(clinvar_release_date, None, variant)
-            )
-            continue
-        for clinvar_variant in clinvar_matches:
-            flattened_rows.append(
-                _flatten_snv_pair(clinvar_release_date, clinvar_variant, variant)
-            )
-
-    for clinvar_variant in clinvar_variants:
-        if clinvar_variant["variant_id"] not in variant_ids:
-            flattened_rows.append(
-                _flatten_snv_pair(clinvar_release_date, clinvar_variant, None)
-            )
-
-    for row in flattened_rows:
-        row.update(
-            {
-                "gene_id": record["gene_id"],
-                "dataset_id": variables["datasetId"],
-                "reference_genome": variables["referenceGenome"],
-            }
-        )
+        row = {
+            "gene_id": record["gene_id"],
+            "dataset_id": variables["datasetId"],
+            "reference_genome": variables["referenceGenome"],
+            "variant_id": variant["variant_id"],
+            "consequence": variant["consequence"],
+            "rsids": variant["rsids"],
+            "transcript_id": variant["transcript_id"],
+            "ref": variant["ref"],
+            "alt": variant["alt"],
+            "exome__filters": None,
+            "genome__filters": None,
+        }
+        exome = variant["exome"]
+        genome = variant["genome"]
+        if exome is not None:
+            row["exome__filters"] = exome["filters"]
+        if genome is not None:
+            row["genome__filters"] = genome["filters"]
+        flattened_rows.append(row)
 
     return flattened_rows
+
+
+def _flatten_clinvar(record: dict[str, Any]) -> list[dict[str, Any]]:
+    data = record["response"]["data"]
+    variables = record["variables"]
+    clinvar_release_date = data["meta"]["clinvar_release_date"]
+
+    return [
+        {
+            "gene_id": record["gene_id"],
+            "dataset_id": variables["datasetId"],
+            "reference_genome": variables["referenceGenome"],
+            "variant_id": variant["variant_id"],
+            "clinvar_reference_genome": variant["reference_genome"],
+            "chrom": variant["chrom"],
+            "pos": variant["pos"],
+            "ref": variant["ref"],
+            "alt": variant["alt"],
+            "clinical_significance": variant["clinical_significance"],
+            "clinvar_variation_id": variant["clinvar_variation_id"],
+            "gold_stars": variant["gold_stars"],
+            "in_gnomad": variant["in_gnomad"],
+            "major_consequence": variant["major_consequence"],
+            "review_status": variant["review_status"],
+            "transcript_id": variant["transcript_id"],
+            "clinvar_release_date": clinvar_release_date,
+        }
+        for variant in data["gene"]["clinvar_variants"]
+    ]
 
 
 def _flatten_svs(record: dict[str, Any]) -> list[dict[str, Any]]:
@@ -185,81 +209,3 @@ def _flatten_svs(record: dict[str, Any]) -> list[dict[str, Any]]:
         )
 
     return flattened_dicts
-
-
-def _flatten_snv_pair(
-    clinvar_release_date: str,
-    clinvar_variant: dict[str, Any] | None,
-    variant: dict[str, Any] | None,
-) -> dict[str, Any]:
-    flattened_row: dict[str, Any] = {
-        "clinvar_variants__variant_id": None,
-        "clinvar_variants__reference_genome": None,
-        "clinvar_variants__chrom": None,
-        "clinvar_variants__pos": None,
-        "clinvar_variants__ref": None,
-        "clinvar_variants__alt": None,
-        "clinvar_variants__clinical_significance": None,
-        "clinvar_variants__clinvar_variation_id": None,
-        "clinvar_variants__gold_stars": None,
-        "clinvar_variants__in_gnomad": None,
-        "clinvar_variants__major_consequence": None,
-        "clinvar_variants__review_status": None,
-        "clinvar__transcript_id": None,
-        "clinvar_release_date": clinvar_release_date,
-        "variant_id": None,
-        "consequence": None,
-        "rsids": None,
-        "transcript_id": None,
-        "ref": None,
-        "alt": None,
-        "exome__filters": None,
-        "genome__filters": None,
-    }
-
-    if clinvar_variant is not None:
-        flattened_row.update(
-            {
-                "clinvar_variants__variant_id": clinvar_variant["variant_id"],
-                "clinvar_variants__reference_genome": clinvar_variant[
-                    "reference_genome"
-                ],
-                "clinvar_variants__chrom": clinvar_variant["chrom"],
-                "clinvar_variants__pos": clinvar_variant["pos"],
-                "clinvar_variants__ref": clinvar_variant["ref"],
-                "clinvar_variants__alt": clinvar_variant["alt"],
-                "clinvar_variants__clinical_significance": clinvar_variant[
-                    "clinical_significance"
-                ],
-                "clinvar_variants__clinvar_variation_id": clinvar_variant[
-                    "clinvar_variation_id"
-                ],
-                "clinvar_variants__gold_stars": clinvar_variant["gold_stars"],
-                "clinvar_variants__in_gnomad": clinvar_variant["in_gnomad"],
-                "clinvar_variants__major_consequence": clinvar_variant[
-                    "major_consequence"
-                ],
-                "clinvar_variants__review_status": clinvar_variant["review_status"],
-                "clinvar__transcript_id": clinvar_variant["transcript_id"],
-            }
-        )
-
-    if variant is not None:
-        flattened_row.update(
-            {
-                "variant_id": variant["variant_id"],
-                "consequence": variant["consequence"],
-                "rsids": variant["rsids"],
-                "transcript_id": variant["transcript_id"],
-                "ref": variant["ref"],
-                "alt": variant["alt"],
-            }
-        )
-        exome = variant["exome"]
-        genome = variant["genome"]
-        if exome is not None:
-            flattened_row["exome__filters"] = exome["filters"]
-        if genome is not None:
-            flattened_row["genome__filters"] = genome["filters"]
-
-    return flattened_row

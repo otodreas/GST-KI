@@ -20,6 +20,7 @@ def _configure_flattening(monkeypatch):
     schemas = {
         "gene": pl.Schema({"gene_id": pl.String, "symbol": pl.String}),
         "snv": pl.Schema({"variant_id": pl.String, "pos": pl.Int64}),
+        "clinvar": pl.Schema({"gene_id": pl.String, "variant_id": pl.String}),
         "sv": pl.Schema({"variant_id": pl.String}),
     }
     monkeypatch.setattr(flatten, "TABLE_SCHEMAS", schemas)
@@ -45,6 +46,14 @@ def _configure_flattening(monkeypatch):
             {"variant_id": variant_id} for variant_id in record["response"]["variants"]
         ],
     )
+    monkeypatch.setattr(
+        flatten,
+        "_flatten_clinvar",
+        lambda record: [
+            {"gene_id": record["gene_id"], "variant_id": row["variant_id"]}
+            for row in record["response"]["clinvar_variants"]
+        ],
+    )
 
 
 def test_load_gnomad_responses_writes_operation_tables(tmp_path, monkeypatch):
@@ -59,7 +68,10 @@ def test_load_gnomad_responses_writes_operation_tables(tmp_path, monkeypatch):
         {
             "gene_id": "G1",
             "operation": "VariantsInGene",
-            "response": {"variants": [{"variant_id": "N1", "pos": 1}]},
+            "response": {
+                "variants": [{"variant_id": "N1", "pos": 1}],
+                "clinvar_variants": [{"variant_id": "C1"}],
+            },
         },
         {
             "gene_id": "G1",
@@ -82,6 +94,7 @@ def test_load_gnomad_responses_writes_operation_tables(tmp_path, monkeypatch):
 
     assert result is None
     assert connection.execute("SHOW TABLES").fetchall() == [
+        ("clinvar",),
         ("gene",),
         ("snv",),
         ("sv",),
@@ -90,6 +103,7 @@ def test_load_gnomad_responses_writes_operation_tables(tmp_path, monkeypatch):
         "SELECT gene_id, symbol FROM gene ORDER BY gene_id"
     ).fetchall() == [("G1", "A"), ("G2", "B")]
     assert connection.execute("SELECT * FROM snv").fetchall() == [("N1", 1)]
+    assert connection.execute("SELECT * FROM clinvar").fetchall() == [("G1", "C1")]
     assert connection.execute("SELECT * FROM sv").fetchall() == [("S1",)]
     connection.close()
 

@@ -26,10 +26,11 @@ def load_gnomad_responses(
 
     logger.info(
         "Loaded gnomAD responses from %s into in-memory DuckDB: "
-        "genes=%d, snvs=%d, svs=%d",
+        "genes=%d, snvs=%d, clinvar_variants=%d, svs=%d",
         source,
         len(rows_by_table["gene"]),
         len(rows_by_table["snv"]),
+        len(rows_by_table["clinvar"]),
         len(rows_by_table["sv"]),
     )
 
@@ -47,16 +48,17 @@ def _load_jsonl(source: Path) -> dict[str, list[dict[str, Any]]]:
                     f"Expected a JSON object in {source} at line {line_number}"
                 )
             try:
-                table, rows = flatten.flatten_record(record)
+                flattened_tables = flatten.flatten_record(record)
             except ValueError as error:
                 raise ValueError(
                     f"{error} in {source} at line {line_number}"
                 ) from error
-            if table not in rows_by_table:
-                raise ValueError(
-                    f"Unknown output table {table!r} at line {line_number}"
-                )
-            rows_by_table[table].extend(rows)
+            for table, rows in flattened_tables.items():
+                if table not in rows_by_table:
+                    raise ValueError(
+                        f"Unknown output table {table!r} at line {line_number}"
+                    )
+                rows_by_table[table].extend(rows)
     return rows_by_table
 
 

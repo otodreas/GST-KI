@@ -132,6 +132,7 @@ def test_jsonl_records_are_written_to_operation_tables(tmp_path):
         load.load_gnomad_responses(source, connection)
 
         assert connection.execute("SHOW TABLES").fetchall() == [
+            ("clinvar",),
             ("gene",),
             ("snv",),
             ("sv",),
@@ -141,20 +142,14 @@ def test_jsonl_records_are_written_to_operation_tables(tmp_path):
             "gnomad_constraint__exp_mis FROM gene"
         ).fetchall() == [("ENSG1", "GSTO2", "GRCh38", "GSTO2", 297.8)]
         assert connection.execute(
-            "SELECT gene_id, dataset_id, reference_genome, "
-            "clinvar_variants__variant_id, clinvar_release_date, variant_id, "
-            "clinvar_variants__clinical_significance, consequence, "
-            "exome__filters, genome__filters "
-            "FROM snv ORDER BY COALESCE(variant_id, clinvar_variants__variant_id)"
+            "SELECT gene_id, dataset_id, reference_genome, variant_id, consequence, "
+            "exome__filters, genome__filters FROM snv ORDER BY variant_id"
         ).fetchall() == [
             (
                 "ENSG1",
                 "gnomad_r4",
                 "GRCh38",
                 "1-100-A-G",
-                "2026-10-11",
-                "1-100-A-G",
-                "Pathogenic",
                 "missense_variant",
                 [],
                 None,
@@ -163,25 +158,34 @@ def test_jsonl_records_are_written_to_operation_tables(tmp_path):
                 "ENSG1",
                 "gnomad_r4",
                 "GRCh38",
-                "1-150-C-T",
+                "1-200-G-C",
+                "synonymous_variant",
+                None,
+                ["FAIL"],
+            ),
+        ]
+        assert connection.execute(
+            "SELECT gene_id, dataset_id, reference_genome, variant_id, "
+            "clinvar_reference_genome, clinical_significance, clinvar_release_date "
+            "FROM clinvar ORDER BY variant_id"
+        ).fetchall() == [
+            (
+                "ENSG1",
+                "gnomad_r4",
+                "GRCh38",
+                "1-100-A-G",
+                "GRCh38",
+                "Pathogenic",
                 "2026-10-11",
-                None,
-                "Benign",
-                None,
-                None,
-                None,
             ),
             (
                 "ENSG1",
                 "gnomad_r4",
                 "GRCh38",
-                None,
+                "1-150-C-T",
+                "GRCh38",
+                "Benign",
                 "2026-10-11",
-                "1-200-G-C",
-                None,
-                "synonymous_variant",
-                None,
-                ["FAIL"],
             ),
         ]
         assert connection.execute(

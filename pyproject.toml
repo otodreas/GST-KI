@@ -10,9 +10,8 @@ requires-python = ">=3.14"
 license = "MIT"
 license-files = ["LICEN[CS]E*"]
 dependencies = [
-    "dlt[hub]>=1.32.0",
     "duckdb>=2.0.1",
-    "gql[all]>=4.4.0",
+    "graphql-core>=3.3.2",
     "matplotlib>=3.11.2",
     "polars>=2.1.0",
     "pyarrow>=26.0.1",

@@ -11,6 +11,11 @@ def test_jsonl_records_are_written_to_operation_tables(tmp_path):
     records = [
         {
             "gene_id": "ENSG1",
+            "variables": {
+                "geneId": "ENSG1",
+                "geneSymbol": "GSTO2",
+                "referenceGenome": "GRCh38",
+            },
             "operation": "Gene",
             "response": {
                 "data": {
@@ -30,6 +35,11 @@ def test_jsonl_records_are_written_to_operation_tables(tmp_path):
         },
         {
             "gene_id": "ENSG1",
+            "variables": {
+                "geneId": "ENSG1",
+                "datasetId": "gnomad_r4",
+                "referenceGenome": "GRCh38",
+            },
             "operation": "VariantsInGene",
             "response": {
                 "data": {
@@ -95,6 +105,11 @@ def test_jsonl_records_are_written_to_operation_tables(tmp_path):
         },
         {
             "gene_id": "ENSG1",
+            "variables": {
+                "geneId": "ENSG1",
+                "datasetId": "gnomad_sv_r4",
+                "referenceGenome": "GRCh38",
+            },
             "operation": "StructuralVariantsInGene",
             "response": {
                 "data": {
@@ -122,15 +137,20 @@ def test_jsonl_records_are_written_to_operation_tables(tmp_path):
             ("sv",),
         ]
         assert connection.execute(
-            "SELECT gene_id, symbol, gnomad_constraint__exp_mis FROM gene"
-        ).fetchall() == [("ENSG1", "GSTO2", 297.8)]
+            "SELECT gene_id, gene_symbol, reference_genome, symbol, "
+            "gnomad_constraint__exp_mis FROM gene"
+        ).fetchall() == [("ENSG1", "GSTO2", "GRCh38", "GSTO2", 297.8)]
         assert connection.execute(
-            "SELECT clinvar_variants__variant_id, clinvar_release_date, variant_id, "
+            "SELECT gene_id, dataset_id, reference_genome, "
+            "clinvar_variants__variant_id, clinvar_release_date, variant_id, "
             "clinvar_variants__clinical_significance, consequence, "
             "exome__filters, genome__filters "
             "FROM snv ORDER BY COALESCE(variant_id, clinvar_variants__variant_id)"
         ).fetchall() == [
             (
+                "ENSG1",
+                "gnomad_r4",
+                "GRCh38",
                 "1-100-A-G",
                 "2026-10-11",
                 "1-100-A-G",
@@ -139,8 +159,22 @@ def test_jsonl_records_are_written_to_operation_tables(tmp_path):
                 [],
                 None,
             ),
-            ("1-150-C-T", "2026-10-11", None, "Benign", None, None, None),
             (
+                "ENSG1",
+                "gnomad_r4",
+                "GRCh38",
+                "1-150-C-T",
+                "2026-10-11",
+                None,
+                "Benign",
+                None,
+                None,
+                None,
+            ),
+            (
+                "ENSG1",
+                "gnomad_r4",
+                "GRCh38",
                 None,
                 "2026-10-11",
                 "1-200-G-C",
@@ -150,9 +184,9 @@ def test_jsonl_records_are_written_to_operation_tables(tmp_path):
                 ["FAIL"],
             ),
         ]
-        assert connection.execute("SELECT variant_id, filters FROM sv").fetchall() == [
-            ("DEL_1_100_200", ["PASS"])
-        ]
+        assert connection.execute(
+            "SELECT gene_id, dataset_id, reference_genome, variant_id, filters FROM sv"
+        ).fetchall() == [("ENSG1", "gnomad_sv_r4", "GRCh38", "DEL_1_100_200", ["PASS"])]
 
 
 def test_create_dataframes_applies_schemas_to_empty_and_populated_tables(

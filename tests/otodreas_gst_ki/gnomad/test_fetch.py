@@ -84,6 +84,7 @@ class FakeClient:
             "data": {
                 "gene": {
                     "gene_id": gene_id,
+                    "symbol": variable_values.get("geneSymbol") or "GSTT1",
                     "operation": operation,
                     "nested": {"z": 1, "a": 2},
                 }
@@ -395,7 +396,17 @@ def test_fetch_raises_for_graphql_response_errors(
 
 
 def test_fetch_allows_empty_graphql_errors_array(monkeypatch, tmp_path):
-    http_client = FakeClient({"errors": [], "data": {"gene": {}}})
+    http_client = FakeClient(
+        {
+            "errors": [],
+            "data": {
+                "gene": {
+                    "gene_id": "ENSG00000184674",
+                    "symbol": "GSTT1",
+                }
+            },
+        }
+    )
     monkeypatch.setattr(fetch, "HttpClient", lambda: http_client)
 
     fetch.fetch_genes(
@@ -403,6 +414,36 @@ def test_fetch_allows_empty_graphql_errors_array(monkeypatch, tmp_path):
         output_dir=tmp_path / "responses",
         request_delay=0,
     )
+
+
+@pytest.mark.parametrize(
+    ("gene_response", "message"),
+    [
+        (
+            {"gene_id": "ENSG00000134184", "symbol": "GSTT1"},
+            "gene_id mismatch",
+        ),
+        (
+            {"gene_id": "ENSG00000184674", "symbol": "GSTM1"},
+            "symbol mismatch",
+        ),
+    ],
+)
+def test_fetch_rejects_gene_identity_mismatch(
+    monkeypatch, tmp_path, gene_response, message
+):
+    http_client = FakeClient({"data": {"gene": gene_response}})
+    monkeypatch.setattr(fetch, "HttpClient", lambda: http_client)
+
+    with pytest.raises(fetch.GraphQLResponseError, match=message):
+        fetch.fetch_genes(
+            _single_gene_config(),
+            output_dir=tmp_path / "responses",
+            request_delay=0,
+        )
+
+    run_dir = next((tmp_path / "responses").iterdir())
+    assert (run_dir / "responses.jsonl").read_text(encoding="utf-8") == ""
 
 
 def test_fetch_genes_fails_if_timestamped_directory_already_exists(

@@ -95,6 +95,37 @@ def _write_response(
         file.write(json.dumps(record, sort_keys=True, separators=(",", ":")) + "\n")
 
 
+def _validate_gene_identity(
+    response: dict[str, Any],
+    gene_id: str,
+    gene_config: GnomadGeneConfig,
+) -> None:
+    data = response["data"]
+    gene = data.get("gene") if isinstance(data, dict) else None
+    if not isinstance(gene, dict):
+        raise GraphQLResponseError("Gene response does not contain a gene object")
+
+    response_gene_id = gene.get("gene_id")
+    response_symbol = gene.get("symbol")
+    if not isinstance(response_gene_id, str) or not isinstance(response_symbol, str):
+        raise GraphQLResponseError(
+            "Gene response must contain string gene_id and symbol values"
+        )
+    if response_gene_id != gene_id:
+        raise GraphQLResponseError(
+            f"Gene response gene_id mismatch: requested {gene_id!r}, "
+            f"received {response_gene_id!r}"
+        )
+    if (
+        gene_config.gene_symbol is not None
+        and response_symbol != gene_config.gene_symbol
+    ):
+        raise GraphQLResponseError(
+            f"Gene response symbol mismatch for {gene_id!r}: "
+            f"configured {gene_config.gene_symbol!r}, received {response_symbol!r}"
+        )
+
+
 def _fetch_gene(
     http_client: HttpClient,
     api_url: str,
@@ -135,6 +166,8 @@ def _fetch_gene(
             query,
             variables,
         )
+        if query.name == "Gene":
+            _validate_gene_identity(response, gene_id, gene_config)
         _write_response(output_file, gene_id, query, variables, response)
         if request_delay:
             time.sleep(request_delay)

@@ -8,6 +8,8 @@ TABLE_SCHEMAS: dict[str, pl.Schema] = {
     "gene": pl.Schema(
         {
             "gene_id": pl.String(),
+            "gene_symbol": pl.String(),
+            "reference_genome": pl.String(),
             "symbol": pl.String(),
             "canonical_transcript_id": pl.String(),
             "gnomad_constraint__exp_mis": pl.Float64(),
@@ -18,6 +20,9 @@ TABLE_SCHEMAS: dict[str, pl.Schema] = {
     ),
     "snv": pl.Schema(
         {
+            "gene_id": pl.String(),
+            "dataset_id": pl.String(),
+            "reference_genome": pl.String(),
             "clinvar_variants__variant_id": pl.String(),
             "clinvar_variants__reference_genome": pl.String(),
             "clinvar_variants__chrom": pl.String(),
@@ -45,6 +50,8 @@ TABLE_SCHEMAS: dict[str, pl.Schema] = {
     "sv": pl.Schema(
         {
             "gene_id": pl.String(),
+            "dataset_id": pl.String(),
+            "reference_genome": pl.String(),
             "variant_id": pl.String(),
             "filters": pl.List(pl.String()),
         }
@@ -93,10 +100,13 @@ def create_dataframes(
 def _flatten_gene(record: dict[str, Any]) -> list[dict[str, Any]]:
     gene = record["response"]["data"]["gene"]
     constraint = gene["gnomad_constraint"]
+    variables = record["variables"]
 
     return [
         {
             "gene_id": gene["gene_id"],
+            "gene_symbol": variables["geneSymbol"],
+            "reference_genome": variables["referenceGenome"],
             "symbol": gene["symbol"],
             "canonical_transcript_id": gene["canonical_transcript_id"],
             "gnomad_constraint__exp_mis": (
@@ -118,6 +128,7 @@ def _flatten_gene(record: dict[str, Any]) -> list[dict[str, Any]]:
 def _flatten_snvs(record: dict[str, Any]) -> list[dict[str, Any]]:
     data = record["response"]["data"]
     gene = data["gene"]
+    variables = record["variables"]
     clinvar_release_date = data["meta"]["clinvar_release_date"]
     clinvar_variants = gene["clinvar_variants"]
     variants = gene["variants"]
@@ -147,15 +158,27 @@ def _flatten_snvs(record: dict[str, Any]) -> list[dict[str, Any]]:
                 _flatten_snv_pair(clinvar_release_date, clinvar_variant, None)
             )
 
+    for row in flattened_rows:
+        row.update(
+            {
+                "gene_id": record["gene_id"],
+                "dataset_id": variables["datasetId"],
+                "reference_genome": variables["referenceGenome"],
+            }
+        )
+
     return flattened_rows
 
 
 def _flatten_svs(record: dict[str, Any]) -> list[dict[str, Any]]:
     flattened_dicts = []
+    variables = record["variables"]
     for sv in record["response"]["data"]["gene"]["structural_variants"]:
         flattened_dicts.append(
             {
                 "gene_id": record["gene_id"],
+                "dataset_id": variables["datasetId"],
+                "reference_genome": variables["referenceGenome"],
                 "variant_id": sv["variant_id"],
                 "filters": sv["filters"],
             }

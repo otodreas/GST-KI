@@ -2,11 +2,18 @@ import polars as pl
 
 
 def filter_variants(df: pl.DataFrame) -> pl.DataFrame:
-    """Reproduce the notebook's gnomAD observed missense and synonymous SNV counts.
+    """Select observed SNVs for a Padilla-inspired missense/synonymous comparison.
 
-    Retain missense or synonymous consequences on the canonical transcript with
-    joint allele frequency below 0.1. As noted in the notebook, depth filtering
-    cannot be reproduced from the source CSVs and is not applied here.
+    This supports the GST analysis in ``global_gst_variability.ipynb``, inspired
+    by the expected-versus-observed missense-to-synonymous comparison in Fig. 1E
+    of Gonzalez-Padilla et al. (2024), *Population-scale variability of the human
+    UDP-glycosyltransferase gene family*
+    (https://doi.org/10.1016/j.jgg.2024.06.018). It is not an exact reproduction:
+    the notebook estimates observed counts from gnomAD variant-level records,
+    retaining missense or synonymous consequences on the canonical transcript
+    with joint allele frequency below 0.1. It does not calculate expected counts,
+    and omits the browser depth filter because it is unavailable in the source
+    CSVs.
 
     Parameters
     ----------

@@ -1,0 +1,18 @@
+{
+  "gene": {
+    "canonical_transcript_id": "ENST00000309851",
+    "flags": [
+      "low_exome_coverage",
+      "low_exome_mapping_quality",
+      "v4_low_coverage_trancript"
+    ],
+    "gene_id": "ENSG00000134184",
+    "gnomad_constraint": {
+      "exp_mis": 155.87400638328972,
+      "exp_syn": 53.58556106546932,
+      "obs_mis": 62,
+      "obs_syn": 20
+    },
+    "symbol": "GSTM1"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "gene": {
+    "structural_variants": [
+      {
+        "consequence": "inv_span",
+        "filters": [],
+        "variant_id": "INV_22_832"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [],
+        "variant_id": "DUP_22_50972"
+      },
+      {
+        "consequence": "msv_exon_ovr",
+        "filters": [],
+        "variant_id": "MCNV_22_1023"
+      },
+      {
+        "consequence": "lof",
+        "filters": [],
+        "variant_id": "DEL_22_181682"
+      }
+    ]
+  }
+}

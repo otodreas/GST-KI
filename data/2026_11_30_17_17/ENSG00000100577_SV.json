@@ -1,0 +1,99 @@
+{
+  "gene": {
+    "structural_variants": [
+      {
+        "consequence": "copy_gain",
+        "filters": [],
+        "variant_id": "CPX_chr11_4ba3027f"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr14_53ac9209"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [],
+        "variant_id": "CPX_chr14_821da3bd"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "DEL_chr14_e23414af"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "DEL_chr14_45a38c70"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "DEL_chr14_2d52e4b5"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "DEL_chr14_704f8f5e"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "HIGH_NCR",
+          "UNRESOLVED"
+        ],
+        "variant_id": "DEL_chr14_aa7bf92b"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "HIGH_NCR",
+          "UNRESOLVED"
+        ],
+        "variant_id": "DEL_chr14_6661db10"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [],
+        "variant_id": "DUP_chr14_b26aa1ae"
+      },
+      {
+        "consequence": "tss_dup",
+        "filters": [
+          "OUTLIER_SAMPLE_ENRICHED"
+        ],
+        "variant_id": "DUP_chr14_12204af2"
+      },
+      {
+        "consequence": "intronic",
+        "filters": [],
+        "variant_id": "DEL_chr14_ea25c16d"
+      },
+      {
+        "consequence": "intronic",
+        "filters": [],
+        "variant_id": "DEL_chr14_317f8118"
+      },
+      {
+        "consequence": "intronic",
+        "filters": [],
+        "variant_id": "INS_chr14_e4d6e0bd"
+      },
+      {
+        "consequence": "lof",
+        "filters": [],
+        "variant_id": "DEL_chr14_1dfa2673"
+      }
+    ]
+  }
+}

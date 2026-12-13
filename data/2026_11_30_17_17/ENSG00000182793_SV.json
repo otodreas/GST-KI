@@ -1,0 +1,461 @@
+{
+  "gene": {
+    "structural_variants": [
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_97a8f4ea"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_03e0a75e"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_068a51cf"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_acdf3d19"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_7e87ff03"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_ef18f0bf"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_ebae23cf"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_61b2c2b2"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_9aaf3cd3"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_9b8aaf8a"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_a4333bf0"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_507b0111"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_3595a31d"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_d3f5f565"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_910309aa"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "DEL_chr6_7b01fccd"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_1ee0d28d"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_a81e56d9"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_a82b0cf6"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_252a28f0"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "DEL_chr6_ffe35060"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_ccabf256"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_77907867"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_b65abab2"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_bf58e483"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_f2346e3f"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_665a1d4d"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_63da49e2"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_243295a4"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_345daf05"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_56a6f9da"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_dfedd1f3"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_8f998b0d"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_ca681251"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_8e7c7e94"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_43bfa8d1"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_8f8aa0a6"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_2f800b52"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_42d50fc5"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "IGH_MHC_OVERLAP",
+          "UNRESOLVED"
+        ],
+        "variant_id": "DEL_chr6_c9378204"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [],
+        "variant_id": "INV_chr6_73685e71"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_03668a67"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_d436b775"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_e5ec4768"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_9e729f6c"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_7246a6a3"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_a03682f6"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "DEL_chr6_3ece45c4"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_ac91b504"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_5b995fb4"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_c5bd70eb"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_22294b47"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_06c99b00"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr6_140a1b5e"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [],
+        "variant_id": "DUP_chr6_645c662a"
+      },
+      {
+        "consequence": "intronic",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "BND_chr6_76195720"
+      },
+      {
+        "consequence": "dup_partial",
+        "filters": [],
+        "variant_id": "DUP_chr6_6e849820"
+      },
+      {
+        "consequence": "intronic",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "BND_chr6_47009ec2"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [],
+        "variant_id": "DUP_chr6_155ad2b4"
+      },
+      {
+        "consequence": "lof",
+        "filters": [],
+        "variant_id": "DEL_chr6_da1f88fc"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [],
+        "variant_id": "DUP_chr6_f3a9c87c"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [],
+        "variant_id": "DUP_chr6_b20da006"
+      },
+      {
+        "consequence": "intronic",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "BND_chr6_57e6b04f"
+      },
+      {
+        "consequence": "lof",
+        "filters": [],
+        "variant_id": "DEL_chr6_9143b28e"
+      },
+      {
+        "consequence": "breakend_exonic",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "BND_chr6_96bd0e97"
+      },
+      {
+        "consequence": "lof",
+        "filters": [],
+        "variant_id": "DEL_chr6_3d4e38a7"
+      },
+      {
+        "consequence": "lof",
+        "filters": [],
+        "variant_id": "DEL_chr6_2131d06b"
+      },
+      {
+        "consequence": "tss_dup",
+        "filters": [],
+        "variant_id": "DUP_chr6_2ccf2bce"
+      }
+    ]
+  }
+}

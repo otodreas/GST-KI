@@ -1,0 +1,317 @@
+{
+  "gene": {
+    "structural_variants": [
+      {
+        "consequence": "promoter",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "BND_chr2_a54705ff"
+      },
+      {
+        "consequence": "intronic",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "BND_chr2_0c05592d"
+      },
+      {
+        "consequence": "promoter",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "BND_chr5_789dcdcc"
+      },
+      {
+        "consequence": "promoter",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "BND_chr8_5f0ee54d"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr11_75f7bca8"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr11_d83b172f"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [],
+        "variant_id": "INV_chr11_8ecd4cf8"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr11_47b8d739"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr11_9c6326ba"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr11_03ab01bc"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr11_4f3a04d1"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr11_afb4ca42"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "DEL_chr11_dbedeb86"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "DEL_chr11_c58eb944"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [],
+        "variant_id": "INV_chr11_8b72278b"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [],
+        "variant_id": "INV_chr11_19a01d73"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [],
+        "variant_id": "INV_chr11_da053a51"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr11_29163e10"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr11_5d96f124"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr11_61b656ad"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr11_912c2bb9"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr11_cadab0e7"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr11_69aef8cb"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr11_9f127033"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr11_9fffd7e1"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr11_db176d6a"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr11_097b11d3"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr11_ac141db5"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr11_99e4cd46"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr11_65bc5950"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "HIGH_NCR",
+          "UNRESOLVED"
+        ],
+        "variant_id": "DEL_chr11_6e5eed27"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "DEL_chr11_feae0903"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [],
+        "variant_id": "INV_chr11_69157f73"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [
+          "FAIL_MANUAL_REVIEW"
+        ],
+        "variant_id": "DUP_chr11_0a2bb703"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [],
+        "variant_id": "DUP_chr11_42398f04"
+      },
+      {
+        "consequence": "lof",
+        "filters": [],
+        "variant_id": "DEL_chr11_9d6c38d9"
+      },
+      {
+        "consequence": "promoter",
+        "filters": [
+          "HIGH_NCR",
+          "UNRESOLVED"
+        ],
+        "variant_id": "BND_chr11_0b47df41"
+      },
+      {
+        "consequence": "promoter",
+        "filters": [
+          "HIGH_NCR",
+          "UNRESOLVED"
+        ],
+        "variant_id": "BND_chr11_b614b2a9"
+      },
+      {
+        "consequence": "promoter",
+        "filters": [
+          "HIGH_NCR",
+          "UNRESOLVED"
+        ],
+        "variant_id": "BND_chr11_69c14e0b"
+      },
+      {
+        "consequence": "promoter",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "BND_chr11_dc741927"
+      },
+      {
+        "consequence": "promoter",
+        "filters": [
+          "HIGH_NCR",
+          "UNRESOLVED"
+        ],
+        "variant_id": "BND_chr11_7e12f18a"
+      },
+      {
+        "consequence": "promoter",
+        "filters": [
+          "HIGH_NCR"
+        ],
+        "variant_id": "INS_chr11_60878dd7"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "LOWQUAL_WHAM_SR_DEL"
+        ],
+        "variant_id": "DEL_chr11_f133769c"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "LOWQUAL_WHAM_SR_DEL"
+        ],
+        "variant_id": "DEL_chr11_3af38643"
+      },
+      {
+        "consequence": "intronic",
+        "filters": [],
+        "variant_id": "DEL_chr11_7edc61a1"
+      },
+      {
+        "consequence": "intronic",
+        "filters": [
+          "OUTLIER_SAMPLE_ENRICHED"
+        ],
+        "variant_id": "DEL_chr11_93e363a9"
+      }
+    ]
+  }
+}

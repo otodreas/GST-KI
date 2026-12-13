@@ -1,0 +1,105 @@
+{
+  "gene": {
+    "structural_variants": [
+      {
+        "consequence": "lof",
+        "filters": [
+          "UNRESOLVED"
+        ],
+        "variant_id": "CPX_chr22_da6f1b5c"
+      },
+      {
+        "consequence": "lof",
+        "filters": [
+          "FAIL_MANUAL_REVIEW"
+        ],
+        "variant_id": "DEL_chr22_56909b98"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [],
+        "variant_id": "INV_chr22_6e90a95a"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [],
+        "variant_id": "DUP_chr22_d864b8c3"
+      },
+      {
+        "consequence": "inv_span",
+        "filters": [],
+        "variant_id": "CPX_chr22_d152f036"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [],
+        "variant_id": "DUP_chr22_d11492a9"
+      },
+      {
+        "consequence": "copy_gain",
+        "filters": [],
+        "variant_id": "DUP_chr22_02936f26"
+      },
+      {
+        "consequence": "lof",
+        "filters": [],
+        "variant_id": "DEL_chr22_00cd8931"
+      },
+      {
+        "consequence": "lof",
+        "filters": [],
+        "variant_id": "DEL_chr22_ed6a99db"
+      },
+      {
+        "consequence": "dup_partial",
+        "filters": [],
+        "variant_id": "DUP_chr22_f421e4a6"
+      },
+      {
+        "consequence": "intronic",
+        "filters": [
+          "HIGH_NCR",
+          "LOWQUAL_WHAM_SR_DEL"
+        ],
+        "variant_id": "DEL_chr22_afc34a7a"
+      },
+      {
+        "consequence": "intronic",
+        "filters": [
+          "LOWQUAL_WHAM_SR_DEL"
+        ],
+        "variant_id": "DEL_chr22_7e49fa59"
+      },
+      {
+        "consequence": "intronic",
+        "filters": [],
+        "variant_id": "DEL_chr22_57bf5087"
+      },
+      {
+        "consequence": "intronic",
+        "filters": [],
+        "variant_id": "DEL_chr22_dcfba254"
+      },
+      {
+        "consequence": "intronic",
+        "filters": [],
+        "variant_id": "DEL_chr22_a9e43560"
+      },
+      {
+        "consequence": "intronic",
+        "filters": [],
+        "variant_id": "DEL_chr22_4aee55cd"
+      },
+      {
+        "consequence": "intronic",
+        "filters": [],
+        "variant_id": "DEL_chr22_beec18ed"
+      },
+      {
+        "consequence": "promoter",
+        "filters": [],
+        "variant_id": "DUP_chr22_871b1a3f"
+      }
+    ]
+  }
+}

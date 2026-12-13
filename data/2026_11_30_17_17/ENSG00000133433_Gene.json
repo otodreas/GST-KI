@@ -1,0 +1,16 @@
+{
+  "gene": {
+    "canonical_transcript_id": "ENST00000290765",
+    "flags": [
+      "low_exome_mapping_quality"
+    ],
+    "gene_id": "ENSG00000133433",
+    "gnomad_constraint": {
+      "exp_mis": 266.1075940896785,
+      "exp_syn": 110.94202630424358,
+      "obs_mis": 27,
+      "obs_syn": 9
+    },
+    "symbol": "GSTT2B"
+  }
+}

@@ -23,11 +23,13 @@ def test_jsonl_records_are_written_to_operation_tables(tmp_path):
                         "gene_id": "ENSG1",
                         "symbol": "GSTO2",
                         "canonical_transcript_id": "ENST1",
+                        "flags": ["gene_warning"],
                         "gnomad_constraint": {
                             "exp_mis": 297.8,
                             "exp_syn": 80.4,
                             "obs_mis": 125,
                             "obs_syn": 76,
+                            "flags": ["constraint_warning"],
                         },
                     }
                 }
@@ -152,8 +154,18 @@ def test_jsonl_records_are_written_to_operation_tables(tmp_path):
         ]
         assert connection.execute(
             "SELECT gene_id, gene_symbol, reference_genome, symbol, "
-            "gnomad_constraint__exp_mis FROM gene"
-        ).fetchall() == [("ENSG1", "GSTO2", "GRCh38", "GSTO2", 297.8)]
+            "flags, gnomad_constraint__exp_mis, gnomad_constraint__flags FROM gene"
+        ).fetchall() == [
+            (
+                "ENSG1",
+                "GSTO2",
+                "GRCh38",
+                "GSTO2",
+                ["gene_warning"],
+                297.8,
+                ["constraint_warning"],
+            )
+        ]
         assert connection.execute(
             "SELECT gene_id, dataset_id, reference_genome, variant_id, consequence, "
             "exome__filters, genome__filters, joint__ac, joint__an "

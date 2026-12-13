@@ -31,6 +31,7 @@ def test_query_resource_requests_pipeline_fields_and_validates():
         "gene_id",
         "symbol",
         "canonical_transcript_id",
+        "flags",
         "gnomad_constraint",
     }
     assert set(_fields(gene_fields["gnomad_constraint"].selection_set)) == {
@@ -38,6 +39,7 @@ def test_query_resource_requests_pipeline_fields_and_validates():
         "exp_syn",
         "obs_mis",
         "obs_syn",
+        "flags",
     }
 
     variants = _fields(operations["VariantsInGene"].selection_set)["gene"]

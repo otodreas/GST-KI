@@ -15,10 +15,12 @@ TABLE_SCHEMAS: dict[str, pl.Schema] = {
             "reference_genome": pl.String(),
             "symbol": pl.String(),
             "canonical_transcript_id": pl.String(),
+            "flags": pl.List(pl.String()),
             "gnomad_constraint__exp_mis": pl.Float64(),
             "gnomad_constraint__exp_syn": pl.Float64(),
             "gnomad_constraint__obs_mis": pl.Int64(),
             "gnomad_constraint__obs_syn": pl.Int64(),
+            "gnomad_constraint__flags": pl.List(pl.String()),
         }
     ),
     "snv": pl.Schema(
@@ -124,6 +126,7 @@ def _flatten_gene(record: dict[str, Any]) -> list[dict[str, Any]]:
             "reference_genome": variables["referenceGenome"],
             "symbol": gene["symbol"],
             "canonical_transcript_id": gene["canonical_transcript_id"],
+            "flags": gene["flags"],
             "gnomad_constraint__exp_mis": (
                 constraint["exp_mis"] if constraint is not None else None
             ),
@@ -135,6 +138,9 @@ def _flatten_gene(record: dict[str, Any]) -> list[dict[str, Any]]:
             ),
             "gnomad_constraint__obs_syn": (
                 constraint["obs_syn"] if constraint is not None else None
+            ),
+            "gnomad_constraint__flags": (
+                constraint["flags"] if constraint is not None else None
             ),
         }
     ]

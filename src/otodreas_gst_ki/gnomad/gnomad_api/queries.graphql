@@ -3,11 +3,13 @@ query Gene($geneId: String, $geneSymbol: String, $referenceGenome: ReferenceGeno
     gene_id
     symbol
     canonical_transcript_id
+    flags
     gnomad_constraint {
       exp_mis
       exp_syn
       obs_mis
       obs_syn
+      flags
     }
   }
 }

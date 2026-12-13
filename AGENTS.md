@@ -21,6 +21,7 @@ Python logging is configured in [`__init__.py`](src/otodreas_gst_ki/__init__.py)
 - Use `uvx ty check` to execute type checking on Python code. There is currently no pre-commit hook configured with ty, so please run this manually when you change Python code. If I'm currently working on something manually, it might fail, which is fine, but code you write and commit should pass.
   - Since notebooks are ignored for this project according to [`pyproject.toml`](pyproject.toml), I typically only check notebooks when I'm shipping them as deliverables to outsiders. For instance, `uvx ty check notebooks/global_gst_variability.ipynb` passes since that notebook was delivered to my supervisors. Apply the same philosophy when working with notebooks: only check those that are otherwise finished and ready to present to someone other than me.
 - Use `uv run ruff check --fix` for linting and `uv run ruff format` for formatting. Use those two commands and let them lint and format your work, rather than doing them as dry runs and then adjusting code yourself.
+- Prefer marimo-specific functions like `uv run marimo check` for marimo notebooks before standard linting and formatting.
 
 ### Style
 

@@ -4,7 +4,7 @@ import duckdb
 import polars as pl
 import pytest
 
-from otodreas_gst_ki.gnomad import flatten, load
+from otodreas_gst_ki.gnomad import flatten, load, qc
 
 
 def test_jsonl_records_are_written_to_operation_tables(tmp_path):
@@ -87,6 +87,7 @@ def test_jsonl_records_are_written_to_operation_tables(tmp_path):
                                 "alt": "G",
                                 "exome": {"filters": []},
                                 "genome": None,
+                                "joint": {"ac": 1, "an": 100},
                             },
                             {
                                 "variant_id": "1-200-G-C",
@@ -97,6 +98,18 @@ def test_jsonl_records_are_written_to_operation_tables(tmp_path):
                                 "alt": "C",
                                 "exome": None,
                                 "genome": {"filters": ["FAIL"]},
+                                "joint": {"ac": 10, "an": 100},
+                            },
+                            {
+                                "variant_id": "1-300-T-C",
+                                "consequence": "missense_variant",
+                                "rsids": [],
+                                "transcript_id": "ENST1",
+                                "ref": "T",
+                                "alt": "C",
+                                "exome": None,
+                                "genome": None,
+                                "joint": None,
                             },
                         ],
                     },
@@ -143,7 +156,8 @@ def test_jsonl_records_are_written_to_operation_tables(tmp_path):
         ).fetchall() == [("ENSG1", "GSTO2", "GRCh38", "GSTO2", 297.8)]
         assert connection.execute(
             "SELECT gene_id, dataset_id, reference_genome, variant_id, consequence, "
-            "exome__filters, genome__filters FROM snv ORDER BY variant_id"
+            "exome__filters, genome__filters, joint__ac, joint__an "
+            "FROM snv ORDER BY variant_id"
         ).fetchall() == [
             (
                 "ENSG1",
@@ -153,6 +167,8 @@ def test_jsonl_records_are_written_to_operation_tables(tmp_path):
                 "missense_variant",
                 [],
                 None,
+                1,
+                100,
             ),
             (
                 "ENSG1",
@@ -162,7 +178,27 @@ def test_jsonl_records_are_written_to_operation_tables(tmp_path):
                 "synonymous_variant",
                 None,
                 ["FAIL"],
+                10,
+                100,
             ),
+            (
+                "ENSG1",
+                "gnomad_r4",
+                "GRCh38",
+                "1-300-T-C",
+                "missense_variant",
+                None,
+                None,
+                None,
+                None,
+            ),
+        ]
+        qc_frame = connection.sql(
+            "SELECT snv.*, gene.canonical_transcript_id "
+            "FROM snv JOIN gene USING (gene_id)"
+        ).pl()
+        assert qc.filter_variants(qc_frame).get_column("variant_id").to_list() == [
+            "1-100-A-G"
         ]
         assert connection.execute(
             "SELECT gene_id, dataset_id, reference_genome, variant_id, "

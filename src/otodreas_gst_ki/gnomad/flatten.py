@@ -1,8 +1,11 @@
 """Polars schemas and hand-authored gnomAD response flattening. Flattening logic should be written by hand to accommodate effective SQL and reasoning about data."""
 
+import logging
 from typing import Any
 
 import polars as pl
+
+logger = logging.getLogger(__name__)
 
 TABLE_SCHEMAS: dict[str, pl.Schema] = {
     "gene": pl.Schema(
@@ -31,6 +34,8 @@ TABLE_SCHEMAS: dict[str, pl.Schema] = {
             "alt": pl.String(),
             "exome__filters": pl.List(pl.String()),
             "genome__filters": pl.List(pl.String()),
+            "joint__ac": pl.Int64(),
+            "joint__an": pl.Int64(),
         }
     ),
     "clinvar": pl.Schema(
@@ -140,6 +145,7 @@ def _flatten_snvs(record: dict[str, Any]) -> list[dict[str, Any]]:
     variables = record["variables"]
     variants = gene["variants"]
     flattened_rows = []
+    missing_joint_count = 0
     for variant in variants:
         row = {
             "gene_id": record["gene_id"],
@@ -153,14 +159,31 @@ def _flatten_snvs(record: dict[str, Any]) -> list[dict[str, Any]]:
             "alt": variant["alt"],
             "exome__filters": None,
             "genome__filters": None,
+            "joint__ac": None,
+            "joint__an": None,
         }
         exome = variant["exome"]
         genome = variant["genome"]
+        joint = variant["joint"]
         if exome is not None:
             row["exome__filters"] = exome["filters"]
         if genome is not None:
             row["genome__filters"] = genome["filters"]
+        if joint is not None:
+            row["joint__ac"] = joint["ac"]
+            row["joint__an"] = joint["an"]
+        if row["joint__ac"] is None or row["joint__an"] is None:
+            missing_joint_count += 1
         flattened_rows.append(row)
+
+    if missing_joint_count:
+        logger.debug(
+            "VariantsInGene response for gene_id=%s has %d of %d variants "
+            "without joint allele counts",
+            record["gene_id"],
+            missing_joint_count,
+            len(flattened_rows),
+        )
 
     return flattened_rows
 

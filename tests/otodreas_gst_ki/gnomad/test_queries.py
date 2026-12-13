@@ -69,11 +69,13 @@ def test_query_resource_requests_pipeline_fields_and_validates():
         "alt",
         "exome",
         "genome",
+        "joint",
     }
     for sequencing_type in ("exome", "genome"):
         assert set(_fields(variants_fields[sequencing_type].selection_set)) == {
             "filters"
         }
+    assert set(_fields(variants_fields["joint"].selection_set)) == {"ac", "an"}
 
     structural_variants = _fields(operations["StructuralVariantsInGene"].selection_set)[
         "gene"

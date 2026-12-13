@@ -59,10 +59,10 @@ query VariantsInGene($geneId: String!, $datasetId: DatasetId!, $referenceGenome:
       genome {
         filters
       }
-      # joint {
-      #   ac
-      #   an
-      # }
+      joint {
+        ac
+        an
+      }
     }
   }
 }

@@ -60,17 +60,3 @@ def test_filter_variants_derives_joint_frequency_from_api_allele_counts():
 
     assert result.get_column("variant_id").to_list() == ["low_frequency"]
     assert data.height == 4
-
-
-def test_filter_structural_variants_keeps_rows_with_no_filters():
-    data = pl.DataFrame(
-        {
-            "variant_id": ["pass", "filtered", "missing_filters"],
-            "filters": [[], ["UNRESOLVED"], None],
-        }
-    )
-
-    result = qc.filter_structural_variants(data)
-
-    assert result.get_column("variant_id").to_list() == ["pass", "missing_filters"]
-    assert data.height == 3

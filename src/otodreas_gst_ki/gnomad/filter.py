@@ -98,21 +98,32 @@ def filter_variants_in_both_tracks(
     The "Filter to variants present in both gnomAD and ClinVar tracks" checkbox
     keeps SNV rows marked as present in both tracks.
 
-    The input is expected to include an ``in_clinvar`` boolean column produced
-    by the pipeline's SQL join, matching on both ``gene_id`` and
-    ``variant_id``.
+    The input must include either an ``in_clinvar`` or ``in_gnomad`` boolean
+    column. gnomAD rows use ``in_clinvar`` from the pipeline's SQL join;
+    ClinVar rows use ``in_gnomad``.
 
     Parameters
     ----------
     variants : pl.DataFrame
-        SNV rows with the SQL-produced ``in_clinvar`` column.
+        Rows with either the ``in_clinvar`` or ``in_gnomad`` membership column.
 
     Returns
     -------
     pl.DataFrame
-        Rows marked as present in ClinVar, preserving the input columns.
+        Rows marked as present in both tracks, preserving the input columns.
     """
-    filtered_variants = variants.filter(pl.col("in_clinvar"))
+    membership_column = next(
+        (
+            column
+            for column in ("in_clinvar", "in_gnomad")
+            if column in variants.columns
+        ),
+        None,
+    )
+    if membership_column is None:
+        raise ValueError("variants must contain an in_clinvar or in_gnomad column")
+
+    filtered_variants = variants.filter(pl.col(membership_column))
     logger.info(
         "Filtered to variants in both tracks: "
         "input_rows=%d kept_rows=%d removed_rows=%d",

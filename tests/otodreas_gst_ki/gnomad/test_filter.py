@@ -5,6 +5,7 @@ from typing import Any
 
 import duckdb
 import polars as pl
+import pytest
 
 from otodreas_gst_ki.gnomad import filter
 
@@ -183,6 +184,24 @@ def test_filter_variants_in_both_tracks_keeps_sql_matched_rows():
     assert result.to_dicts() == [
         {"gene_id": "G1", "variant_id": "shared", "in_clinvar": True}
     ]
+
+
+def test_filter_variants_in_both_tracks_accepts_clinvar_table_membership():
+    clinvar_variants = pl.DataFrame(
+        {
+            "variant_id": ["shared", "not_in_gnomad"],
+            "in_gnomad": [True, False],
+        }
+    )
+
+    result = filter.filter_variants_in_both_tracks(clinvar_variants)
+
+    assert result.to_dicts() == [{"variant_id": "shared", "in_gnomad": True}]
+
+
+def test_filter_variants_in_both_tracks_requires_membership_column():
+    with pytest.raises(ValueError, match="in_clinvar or in_gnomad"):
+        filter.filter_variants_in_both_tracks(pl.DataFrame({"variant_id": ["v1"]}))
 
 
 def test_filters_log_the_number_of_removed_rows(caplog):

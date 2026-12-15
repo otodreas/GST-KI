@@ -41,14 +41,14 @@
     "short_tandem_repeat_dataset": "gnomad_r3",
     "include_short_tandem_repeats": true
   },
-  "ENSG00000133433": {
-    "gene_symbol": "GSTT2B",
-    "gnomad_dataset": "gnomad_r4",
-    "gnomad_sv_dataset": "gnomad_sv_r4",
-    "reference_genome": "GRCh38",
-    "short_tandem_repeat_dataset": "gnomad_r3",
-    "include_short_tandem_repeats": true
-  },
+  // "ENSG00000133433": {
+  //   "gene_symbol": "GSTT2B",
+  //   "gnomad_dataset": "gnomad_r4",
+  //   "gnomad_sv_dataset": "gnomad_sv_r4",
+  //   "reference_genome": "GRCh38",
+  //   "short_tandem_repeat_dataset": "gnomad_r3",
+  //   "include_short_tandem_repeats": true
+  // },
   "ENSG00000243955": {
     "gene_symbol": "GSTA1",
     "gnomad_dataset": "gnomad_r4",
@@ -129,28 +129,28 @@
     "short_tandem_repeat_dataset": "gnomad_r3",
     "include_short_tandem_repeats": true
   },
-  "ENSG00000244067": {  // i discovered this one on hugo
-    "gene_symbol": "GSTA2",
-    "gnomad_dataset": "gnomad_r4",
-    "gnomad_sv_dataset": "gnomad_sv_r4",
-    "reference_genome": "GRCh38",
-    "short_tandem_repeat_dataset": "gnomad_r3",
-    "include_short_tandem_repeats": true
-  },
-  "ENSG00000276950": {  // found on hugo, seems to be entirely intronic on gnomad
-    "gene_symbol": "GSTT4",
-    "gnomad_dataset": "gnomad_r4",
-    "gnomad_sv_dataset": "gnomad_sv_r4",
-    "reference_genome": "GRCh38",
-    "short_tandem_repeat_dataset": "gnomad_r3",
-    "include_short_tandem_repeats": true
-  },
-  "ENSG00000197448": {  // found on hugo
-    "gene_symbol": "GSTK1",
-    "gnomad_dataset": "gnomad_r4",
-    "gnomad_sv_dataset": "gnomad_sv_r4",
-    "reference_genome": "GRCh38",
-    "short_tandem_repeat_dataset": "gnomad_r3",
-    "include_short_tandem_repeats": true
-  }
+  // "ENSG00000244067": {  // i discovered this one on hugo
+  //   "gene_symbol": "GSTA2",
+  //   "gnomad_dataset": "gnomad_r4",
+  //   "gnomad_sv_dataset": "gnomad_sv_r4",
+  //   "reference_genome": "GRCh38",
+  //   "short_tandem_repeat_dataset": "gnomad_r3",
+  //   "include_short_tandem_repeats": true
+  // },
+  // "ENSG00000276950": {  // found on hugo, seems to be entirely intronic on gnomad
+  //   "gene_symbol": "GSTT4",
+  //   "gnomad_dataset": "gnomad_r4",
+  //   "gnomad_sv_dataset": "gnomad_sv_r4",
+  //   "reference_genome": "GRCh38",
+  //   "short_tandem_repeat_dataset": "gnomad_r3",
+  //   "include_short_tandem_repeats": true
+  // },
+  // "ENSG00000197448": {  // found on hugo
+  //   "gene_symbol": "GSTK1",
+  //   "gnomad_dataset": "gnomad_r4",
+  //   "gnomad_sv_dataset": "gnomad_sv_r4",
+  //   "reference_genome": "GRCh38",
+  //   "short_tandem_repeat_dataset": "gnomad_r3",
+  //   "include_short_tandem_repeats": true
+  // }
 }

@@ -4,7 +4,7 @@ import pytest
 
 from otodreas_gst_ki.gnomad.config import ConfigError, GnomadConfig, load_gnomad_config
 
-FIXTURE_DIR = Path(__file__).parents[2] / "data" / "gnomad"
+FIXTURE_DIR = Path(__file__).parent / "fixtures" / "config"
 
 
 def test_loads_typed_gene_config():

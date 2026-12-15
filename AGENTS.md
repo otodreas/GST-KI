@@ -2,6 +2,11 @@
 
 ## General instructions
 
+### Prose
+- Limit use of em-dashes in favor of tighter sentences
+- Avoid embellishing sentences with negative comparisons (eg. "it's not X, it's Y")
+- Prefer active voice over passive voice
+
 ### Code execution
 
 - Always execute in the terminal with `uv run ...` when applicable. Examples include

@@ -18,13 +18,30 @@ I will provide a Jupyter Notebook via Colab (not published yet). It will pip ins
 
 If you prefer to audit the code, work on this repo as a developer.
 
+### Make scripts executable
+
+Run the command below to make useful scripts executable.
+
+```sh
+chmod +x scripts/*.sh
+```
+
 ### Install required software
 
-The repo is a Python-only uv project. Required software and download links are listed below:
+The repo configures a Python-only uv project and uses ANNOVAR. Required software and download links are listed below:
 
-- [uv](https://docs.astral.sh/uv/getting-started/installation/)
+Dependency and download link | Version
+| - | -
+[uv](https://docs.astral.sh/uv/getting-started/installation/) | 0.13.16 (8787597ab 2026-12-15 aarch64-apple-darwin)
+[ANNOVAR](https://annovar.openbioinformatics.org/en/latest/user-guide/startup/) | Latest version as of 2026-12-16
 
 > **Note:** the appropriate Python version will be installed by uv if it's not already present when you initialize the environment.
+
+Since ANNOVAR cannot be redistributed, I cannot bundle ANNOVAR in this repo, meaning you must register and install your own copy at [this link](https://www.openbioinformatics.org/annovar/annovar_download_form.php). I provide a script that you can use to confirm that your ANNOVAR tarball (`annovar.latest.tar.gz`) matches the one I used.
+
+```sh
+scripts/check_annovar_tarball_hash.sh <PATH_TO_YOUR_TARBALL>
+```
 
 ### Build the environment
 

@@ -12,7 +12,6 @@
 - Always execute in the terminal with `uv run ...` when applicable. Examples include
   - `uv run main.py`
   - `uv run pytest`
-  - `uv run ./refresh_gnomad_api_schema.sh`
   - `uv run pre-commit install`
 
 ### File modification

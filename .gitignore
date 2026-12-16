@@ -12,6 +12,9 @@ wheels/
 # Jupyter checkpoints
 .ipynb_checkpoints/
 
+# Marimo
+__marimo__/
+
 # Data
 data/
 

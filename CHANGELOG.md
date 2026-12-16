@@ -1,3 +1,7 @@
+# CHANGELOG
+
+The changelog is sparse and only documents big changes. The commit in question has its GitHub page linked, but file links are only relative paths to those files at that commit, not GitHub links. To inspect a change documented here, check out the commit in question to ensure that the file links will work.
+
 # 2026-12-15
 
 ## [1fee149](https://github.com/otodreas/GST-KI/commit/1fee149442d9a7541a17ee254d1f91e2e4c02d65)

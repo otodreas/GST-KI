@@ -1,6 +1,8 @@
 # GST-KI
 
-Analytical code for KI GST project. Master's thesis, Lund University MSc in Bioinformatics.
+Analytical code for KI GST project. Master's thesis, Lund University MSc in Bioinformatics, 45 hp (30 weeks 100% study pace).
+
+The start date was Monday, 2026-10-19 and the expected completion date is Friday, 2027-05-14.
 
 # Repo structure
 

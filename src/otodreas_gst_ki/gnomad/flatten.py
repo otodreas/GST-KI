@@ -7,6 +7,7 @@ import polars as pl
 
 logger = logging.getLogger(__name__)
 
+# TODO: in the future, the flattening could be less manual with pl.json_normalize and pl.unnest (unnest is needed bc the normalization doesnt know how do deal with keys with lists containing dicts (eg clinvar_variants)
 TABLE_SCHEMAS: dict[str, pl.Schema] = {
     "gene": pl.Schema(
         {

@@ -98,13 +98,16 @@ def test_fetch_genes_writes_raw_responses_and_graphql_copies(monkeypatch, tmp_pa
     monkeypatch.setattr(fetch, "HttpClient", lambda: http_client)
     output_dir = tmp_path / "responses"
 
-    result = fetch.fetch_genes(
+    result, latest_path = fetch.fetch_genes(
         _single_gene_config(),
         output_dir=output_dir,
         request_delay=0,
     )
 
+    assert isinstance(result, Path)
+    assert isinstance(latest_path, Path)
     assert result.parent == output_dir
+    assert latest_path == output_dir / "latest"
     datetime.strptime(result.name, "%Y_%m_%d_%H_%M")
     operation_names = ["Gene", "VariantsInGene", "StructuralVariantsInGene"]
     expected_names = {
@@ -113,7 +116,10 @@ def test_fetch_genes_writes_raw_responses_and_graphql_copies(monkeypatch, tmp_pa
         "schema.graphql",
     }
     assert {path.name for path in result.iterdir()} == expected_names
-    assert list(output_dir.iterdir()) == [result]
+    assert latest_path.is_symlink()
+    assert latest_path.readlink() == Path(result.name)
+    assert latest_path.resolve() == result
+    assert set(output_dir.iterdir()) == {result, latest_path}
 
     jsonl_path = result / "responses.jsonl"
     jsonl_text = jsonl_path.read_text(encoding="utf-8")
@@ -175,7 +181,7 @@ def test_fetch_genes_writes_one_record_per_response(monkeypatch, tmp_path):
     http_client = FakeClient()
     monkeypatch.setattr(fetch, "HttpClient", lambda: http_client)
 
-    result = fetch.fetch_genes(
+    result, _ = fetch.fetch_genes(
         _two_gene_config(),
         output_dir=tmp_path / "responses",
         request_delay=0,
@@ -328,7 +334,7 @@ def test_fetch_genes_skips_sv_operation_without_dataset(monkeypatch, tmp_path):
         include_short_tandem_repeats=False,
     )
 
-    result = fetch.fetch_genes(
+    result, _ = fetch.fetch_genes(
         _config_for_genes({gene_id: gene_config}),
         output_dir=tmp_path / "responses",
         request_delay=0,
@@ -471,3 +477,58 @@ def test_fetch_genes_fails_if_timestamped_directory_already_exists(
             output_dir=output_dir,
             request_delay=0,
         )
+
+
+def test_fetch_genes_updates_latest_symlink(monkeypatch, tmp_path):
+    timestamps = iter(
+        (
+            datetime(2026, 1, 2, 3, 4),
+            datetime(2026, 1, 2, 3, 5),
+        )
+    )
+
+    class SequentialDatetime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return next(timestamps)
+
+    monkeypatch.setattr(fetch, "datetime", SequentialDatetime)
+    monkeypatch.setattr(fetch, "HttpClient", FakeClient)
+    output_dir = tmp_path / "responses"
+
+    first_result, latest_path = fetch.fetch_genes(
+        _single_gene_config(),
+        output_dir=output_dir,
+        request_delay=0,
+    )
+    assert latest_path.resolve() == first_result
+
+    second_result, second_latest_path = fetch.fetch_genes(
+        _single_gene_config(),
+        output_dir=output_dir,
+        request_delay=0,
+    )
+
+    assert second_result != first_result
+    assert second_latest_path == latest_path
+    assert first_result.is_dir()
+    assert latest_path.is_symlink()
+    assert latest_path.readlink() == Path(second_result.name)
+    assert latest_path.resolve() == second_result
+
+
+def test_fetch_genes_preserves_existing_file_named_latest(monkeypatch, tmp_path):
+    output_dir = tmp_path / "responses"
+    output_dir.mkdir()
+    latest_path = output_dir / "latest"
+    latest_path.write_text("existing data", encoding="utf-8")
+
+    with pytest.raises(FileExistsError, match="already exists"):
+        fetch.fetch_genes(
+            _single_gene_config(),
+            output_dir=output_dir,
+            request_delay=0,
+        )
+
+    assert latest_path.read_text(encoding="utf-8") == "existing data"
+    assert list(output_dir.iterdir()) == [latest_path]

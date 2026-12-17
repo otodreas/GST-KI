@@ -6,6 +6,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 from otodreas_gst_ki.gnomad.config import GnomadConfig, GnomadGeneConfig
 from otodreas_gst_ki.gnomad.queries import (
@@ -179,7 +180,7 @@ def fetch_genes(
     output_dir: Path | str,
     api_url: str = API_URL,
     request_delay: float = DEFAULT_REQUEST_DELAY,
-) -> Path:
+) -> tuple[Path, Path]:
     operations_by_name = {
         operation.name: operation for operation in get_query_operations()
     }
@@ -194,8 +195,25 @@ def fetch_genes(
         ) from error
     output_parent = Path(output_dir)
     output_parent.mkdir(parents=True, exist_ok=True)
+    latest_path = output_parent / "latest"
+    if latest_path.exists() and not latest_path.is_symlink():
+        raise FileExistsError(
+            f"Cannot create latest symlink because {latest_path} already exists"
+        )
     output_path = output_parent / datetime.now().strftime("%Y_%m_%d_%H_%M")
     output_path.mkdir()
+    temporary_latest_path = output_parent / f".latest-{uuid4().hex}"
+    try:
+        temporary_latest_path.symlink_to(
+            output_path.name,
+            target_is_directory=True,
+        )
+        temporary_latest_path.replace(latest_path)
+    finally:
+        temporary_latest_path.unlink(missing_ok=True)
+    logger.info(
+        "Updated latest gnomAD output symlink: %s -> %s", latest_path, output_path
+    )
     query_path = output_path / "queries.graphql"
     query_path.write_bytes(QUERY_FILE.read_bytes())
     schema_path = output_path / "schema.graphql"
@@ -223,4 +241,4 @@ def fetch_genes(
             )
 
     logger.info("Saved gnomAD responses and GraphQL documents to %s", output_path)
-    return output_path
+    return (output_path, latest_path)

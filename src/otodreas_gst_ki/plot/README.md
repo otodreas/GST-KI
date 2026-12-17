@@ -5,6 +5,7 @@ this module contains functions for plot generation.
 the skeleton code below outlines how i think this should work
 
 ```py
+# fig1.py
 """Figures for global gene variability. Plotting functions return a plot and a table of summary data for each panel to use in paper."""
 
 from pathlib import Path

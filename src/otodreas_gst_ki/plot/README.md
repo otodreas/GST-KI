@@ -1,72 +1,130 @@
 # Plotting
 
-this module contains functions for plot generation.
+This module contains the functions that generate figures.
 
-the skeleton code below outlines how i think this should work
+## Structure (bottom to top)
+
+| Function | Lives in | Job |
+|---|---|---|
+| `panel_*` | `figN.py` | Takes a dataframe and an `Axes`, does the matplotlib work, returns `None`. |
+| `make_figure` | `figN.py` | Takes a dataframe, makes the subplots, runs the panel functions on the axes, returns a `Figure`. Runs in a notebook. |
+| `save` | `figN.py` | Calls `make_figure`, then `fig.savefig(...)`, then closes the figure. |
+| `save_all` | `save_all.py` (a separate file) | Runs every figure's `save`. This is what the command line runs. |
+
+One `figN.py` per figure.
+
+Not yet: tables of the plotted numbers. When they are added, `save` writes them
+next to the PDF.
+
+## Conventions
+
+- **Panels return `None`.** They draw on the `Axes` they are given.
+- **`make_figure` returns a `Figure`.** Never call `plt.show()` in library code.
+  The caller decides whether to show or save.
+- **`save` closes the figure** (`plt.close(fig)`). Figures made with `plt.subplots`
+  stay registered in pyplot until closed.
+- **Type hints come from `matplotlib.figure.Figure` and `matplotlib.axes.Axes`.**
+
+## Skeleton
 
 ```py
 # fig1.py
-"""Figures for global gene variability. Plotting functions return a plot and a table of summary data for each panel to use in paper."""
-
 from pathlib import Path
 
 import matplotlib.pyplot as plt
-from matplotlib.figure import Figure
-from matplotlib.axes import Axes
 import polars as pl
-
-# Pseudocode
-
-def save_plots_and_tables(df: pl.DataFrame, out_dir: str | Path) -> None:
-    """The full orchestrator thats only run in scripts, on command line, etc.
-    Youre able to run the lower functions in notebooks
-
-    there should be one top function like this that generates ALL plots, tables, and supplemental figures and tables. therefore, it will need to live in another file
-    """
-    
-    out_dir = Path(out_dir)
-    
-    fig = generate_plot(df)
-    fig.savefig(out_dir / ".pdf")
-    plt.close(fig)
-
-    tables = generate_summary_tables(df)
-    [t[1].write_csv(out_dir / t[0]) for t in tables.items()]
-
-def generate_summary_tables(df: pl.DataFrame) -> dict[str, pl.DataFrame]:
-    """An orchestrator that generates summary tables
-    """
+from matplotlib.axes import Axes
+from matplotlib.figure import Figure
 
 
-    summary_tables = {}
-    summary_tables.update({"name_1": generate_summary_table_1(df)})
-
-    return summary_tables
-
-def generate_plot(df: pl.DataFrame) -> Figure:
-    """An orchestrator that combines panels
-    """
+def panel_a(df: pl.DataFrame, ax: Axes) -> None:
+    ax.scatter(df["x"], df["y"])
 
 
-    # Define the figure
-    fig, ax = plt.subplots(1, 1)
+def panel_b(df: pl.DataFrame, ax: Axes) -> None:
+    ax.bar(df["group"], df["value"])
 
 
-    generate_panel(df, ax)
-
-
+def make_figure(df: pl.DataFrame) -> Figure:
+    fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(10, 4))
+    panel_a(df, ax_a)
+    panel_b(df, ax_b)
     fig.tight_layout()
     return fig
 
-def generate_panel(df: pl.DataFrame, ax: Axes) -> None:
-    """A function that makes a panel thats a part of a bigger plot
-    """
-    df.to_pandas()
-    ax.bar(df["a"], df["b"])
 
-def generate_summary_table_1(df: pl.DataFrame) -> pl.DataFrame:
-    """Run some aggregation on the dataframe to make a nice summary view, and write it to csv
-    """
-    # do something to the df
-    return df
+def save(df: pl.DataFrame, out_dir: Path) -> None:
+    fig = make_figure(df)
+    fig.savefig(out_dir / "fig1.pdf")
+    plt.close(fig)
 ```
+
+```py
+# save_all.py
+import sys
+from pathlib import Path
+
+import polars as pl
+
+from plotting import fig1, fig2
+
+
+def load_data(path: Path) -> pl.DataFrame:
+    readers = {".csv": pl.read_csv, ".parquet": pl.read_parquet, ".xlsx": pl.read_excel}
+    return readers[path.suffix](path)
+
+
+def save_all(df: pl.DataFrame, out_dir: Path) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for module in (fig1, fig2):
+        module.save(df, out_dir)
+
+
+if __name__ == "__main__":
+    data_path, out = sys.argv[1:3]
+    save_all(load_data(Path(data_path)), Path(out))
+```
+
+## Running
+
+```bash
+uv run python -m plotting.save_all path/to/input out/
+```
+
+In a notebook, skip `save_all` and call `make_figure(df)` directly.
+
+If figures get slow to build, a Snakemake rule can call the same command, or run
+each `figN.save` as its own target.
+
+## In notebooks
+
+Do not set a backend (no `matplotlib.use()`). Jupyter configures its own inline
+backend, and the figure is displayed at the end of the cell.
+
+To show a subplot in a notebook cell, run
+
+```py
+import matplotlib.pyplot as plt
+from otodreas_gst_ki.plot.fig1 import panel_b
+
+fig, ax = plt.subplots(1, 1)
+panel_b(df, ax)
+plt.show()  # optional in Jupyter (the figure displays at the end of the cell anyway)
+```
+
+To show a collection of plots (the whole figure), run
+
+```py
+from otodreas_gst_ki.plot.fig1 import make_figure
+
+fig = make_figure(df)
+```
+
+Assign the result. Do not leave `make_figure(df)` as the last line of the cell on
+its own: `plt.subplots` keeps the figure open in pyplot, so Jupyter displays it
+twice, once for the returned value and once for the open figure at the end of the
+cell. A trailing semicolon (`make_figure(df);`) also works.
+
+There is no need to close figures by hand in a notebook. The inline backend
+closes them after each cell, so they do not pile up. Only `save` closes figures
+explicitly, because scripts have no such cleanup.

@@ -214,6 +214,7 @@ def fetch_genes(
     logger.info(
         "Updated latest gnomAD output symlink: %s -> %s", latest_path, output_path
     )
+    # TODO: dump config into data dir. decide if we should just essentially cp the file or dump the model that was used
     query_path = output_path / "queries.graphql"
     query_path.write_bytes(QUERY_FILE.read_bytes())
     schema_path = output_path / "schema.graphql"

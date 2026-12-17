@@ -54,7 +54,11 @@ scripts/check_annovar_tarball_hash.sh <PATH_TO_YOUR_TARBALL>
 git clone git@github.com:<YOUR_GITHUB_USERNAME>/GST-KI.git
 cd GST-KI
 ```
-3. Initialize the environment
+3. Assign the location of your ANNOVAR install to a variable--specifically, the `annovar/` folder.
+```sh
+export ANNOVAR="path/to/annovar"
+```
+4. Initialize the Python environment
 ```sh
 uv sync --locked
 ```

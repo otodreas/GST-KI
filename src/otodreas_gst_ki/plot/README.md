@@ -128,3 +128,11 @@ cell. A trailing semicolon (`make_figure(df);`) also works.
 There is no need to close figures by hand in a notebook. The inline backend
 closes them after each cell, so they do not pile up. Only `save` closes figures
 explicitly, because scripts have no such cleanup.
+
+## Open items
+
+Currently, there is no labelling of (A), (B), etc in the corners of figures. that will need to be implemented later, but is out of scope now
+
+These files should also handle table creation
+
+these files should be able to output numbers that end up in the figure. as the scientist writing the report, i should be able to say (there were x observations of y condition) based on a table whose underlying data is identical to that of the plot. it might make sense to compile a dataframe or dictionary that has one value per plot item. the drawback to that is that working with "regular" dataframes is pretty easy with matplotlib

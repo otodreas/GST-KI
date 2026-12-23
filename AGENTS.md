@@ -29,6 +29,7 @@ Python logging is configured in [`__init__.py`](src/otodreas_gst_ki/__init__.py)
 
 ### Style
 
+- Always include a one-line summary string (`"""lorem ipsum"""`) at the top of a python file in the source code or tests.
 - Write public functions at the top of Python files, and helpers below, and helpers to those helpers below. Files should follow the "stepdown rule".
   - As this codebase started without that rule in place, you might encounter code that reads bottom-up. Do not switch the order around unless specifically asked to.
 - Prefer polars to pandas

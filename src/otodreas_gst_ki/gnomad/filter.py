@@ -99,8 +99,8 @@ def filter_variants_in_both_tracks(
     keeps SNV rows marked as present in both tracks.
 
     The input must include either an ``in_clinvar`` or ``in_gnomad`` boolean
-    column. gnomAD rows use ``in_clinvar`` from the pipeline's SQL join;
-    ClinVar rows use ``in_gnomad``.
+    column. Flattened gnomAD SNV rows include ``in_clinvar``; ClinVar rows
+    include ``in_gnomad``.
 
     Parameters
     ----------

@@ -3,7 +3,6 @@ import logging
 from pathlib import Path
 from typing import Any
 
-import duckdb
 import polars as pl
 import pytest
 
@@ -64,20 +63,12 @@ def _join_clinvar_membership(
     snv_variants: pl.DataFrame,
     clinvar_variants: pl.DataFrame,
 ) -> pl.DataFrame:
-    with duckdb.connect(":memory:") as connection:
-        connection.register("snv_variants", snv_variants)
-        connection.register("clinvar_variants", clinvar_variants)
-        return connection.sql(
-            """
-            SELECT snv_variants.*,
-                EXISTS (
-                    SELECT 1 FROM clinvar_variants
-                    WHERE clinvar_variants.gene_id = snv_variants.gene_id
-                      AND clinvar_variants.variant_id = snv_variants.variant_id
-                ) AS in_clinvar
-            FROM snv_variants
-            """
-        ).pl()
+    clinvar_keys = clinvar_variants.select("gene_id", "variant_id").unique()
+    return snv_variants.join(
+        clinvar_keys.with_columns(pl.lit(True).alias("in_clinvar")),
+        on=["gene_id", "variant_id"],
+        how="left",
+    ).with_columns(pl.col("in_clinvar").fill_null(False))
 
 
 def _expected_variant_ids(path: Path, column: str) -> set[str]:
@@ -105,6 +96,7 @@ def test_filter_snv_variants_matches_default_browser_export():
     assert _variant_ids(result) == expected
 
 
+# This test is key: we check that the snv filter in the codebase behaves the same as on the web browser
 def test_filter_snv_variants_can_include_filtered_browser_rows():
     record = _read_record(FIXTURE_DIR / "snv_data" / "GSTM1_fetch.json")
     expected = _expected_variant_ids(
@@ -120,6 +112,7 @@ def test_filter_snv_variants_can_include_filtered_browser_rows():
     assert _variant_ids(result) == expected
 
 
+# This test also tests that the gnomad & clinvar membership matches the gnomad browser filter
 def test_filter_snv_variants_matches_shared_gnomad_and_clinvar_export():
     record = _read_record(FIXTURE_DIR / "snv_data" / "GSTM1_fetch.json")
     expected = _expected_variant_ids(
@@ -130,8 +123,8 @@ def test_filter_snv_variants_matches_shared_gnomad_and_clinvar_export():
     )
     filtered_snvs = filter.filter_snv_variants(_snv_frame(record))
 
-    sql_joined_snvs = _join_clinvar_membership(filtered_snvs, _clinvar_frame(record))
-    result = filter.filter_variants_in_both_tracks(sql_joined_snvs)
+    joined_snvs = _join_clinvar_membership(filtered_snvs, _clinvar_frame(record))
+    result = filter.filter_variants_in_both_tracks(joined_snvs)
 
     assert _variant_ids(result) == expected
 
@@ -170,8 +163,8 @@ def test_filter_structural_variants_excludes_missing_filter_records():
     assert result.get_column("variant_id").to_list() == ["pass"]
 
 
-def test_filter_variants_in_both_tracks_keeps_sql_matched_rows():
-    sql_joined_variants = pl.DataFrame(
+def test_filter_variants_in_both_tracks_keeps_marked_rows():
+    joined_variants = pl.DataFrame(
         {
             "gene_id": ["G1", "G2"],
             "variant_id": ["shared", "shared"],
@@ -179,7 +172,7 @@ def test_filter_variants_in_both_tracks_keeps_sql_matched_rows():
         }
     )
 
-    result = filter.filter_variants_in_both_tracks(sql_joined_variants)
+    result = filter.filter_variants_in_both_tracks(joined_variants)
 
     assert result.to_dicts() == [
         {"gene_id": "G1", "variant_id": "shared", "in_clinvar": True}

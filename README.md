@@ -6,7 +6,7 @@ The start date was Monday, 2026-10-19 and the expected completion date is Friday
 
 # Repo structure
 
-This repo contains the Python library [`otodreas-gst-ki/`](src/otodreas_gst_ki/), [`data/`](data), and [`tests/`](tests). Notebooks in [`notebooks/`](notebooks/) run the main analysis using the functions surfaced in the library.
+This repo contains the Python library [`otodreas-gst-ki/`](src/otodreas_gst_ki/), [`data/`](data), and [`tests/`](tests). [`main.py`](main.py) runs the main analysis using the functions surfaced in the library.
 
 # Reproducibility
 

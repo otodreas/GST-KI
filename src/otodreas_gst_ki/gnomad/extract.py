@@ -87,7 +87,7 @@ def _load_jsonl(source: Path) -> dict[str, list[dict[str, Any]]]:
 
 def _response_file(input_path: str | Path) -> Path:
     path = Path(input_path)
-    if path.is_dir() or path.is_symlink():
+    if path.is_dir():
         path /= RESPONSE_FILENAME
     if path.suffix.lower() != ".jsonl":
         raise ValueError(f"Expected a '.jsonl' response file: {path}")

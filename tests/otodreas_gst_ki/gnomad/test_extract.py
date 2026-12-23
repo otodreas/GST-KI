@@ -235,6 +235,28 @@ def test_extract_writes_analysis_ready_parquet_columns(tmp_path):
     assert sv.get_column("gene_symbol").to_list() == ["GSTO2"]
 
 
+@pytest.mark.parametrize("input_type", ["file", "directory"])
+def test_extract_accepts_symlink_input(tmp_path, monkeypatch, input_type):
+    _configure_flattening(monkeypatch)
+    response_dir = tmp_path / "responses"
+    response_dir.mkdir()
+    source = response_dir / extract.RESPONSE_FILENAME
+    _write_response_file(source)
+
+    if input_type == "file":
+        input_path = tmp_path / "responses-link.jsonl"
+        input_path.symlink_to(source)
+    else:
+        input_path = tmp_path / "responses-link"
+        input_path.symlink_to(response_dir, target_is_directory=True)
+
+    result, _ = extract.extract_gnomad_responses(input_path, tmp_path / "data")
+
+    assert pl.read_parquet(result / "gene.parquet").to_dicts() == [
+        {"gene_id": "G1", "symbol": "A"}
+    ]
+
+
 def test_extract_reports_malformed_json_line(tmp_path, monkeypatch):
     _configure_flattening(monkeypatch)
     source = tmp_path / "responses.jsonl"

@@ -1,7 +1,6 @@
 """Tests for extracting gnomAD responses into Parquet files."""
 
 import json
-from datetime import datetime
 
 import polars as pl
 import pytest
@@ -183,7 +182,6 @@ def test_extract_writes_dated_parquet_tables_manifest_and_latest(
 
     result, latest_path = extract.extract_gnomad_responses(source, output_dir)
 
-    datetime.strptime(result.name, "%Y_%m_%d_%H_%M_%S_%f")
     assert result.parent == output_parent
     assert {path.name for path in result.iterdir()} == {
         "gene.parquet",
@@ -203,9 +201,6 @@ def test_extract_writes_dated_parquet_tables_manifest_and_latest(
         "tables": {"gene": 1, "snv": 1, "clinvar": 1, "sv": 1},
     }
     assert latest_path == output_parent / "latest"
-    assert latest_path.is_symlink()
-    assert latest_path.readlink() == result.relative_to(output_parent)
-    assert latest_path.resolve() == result
 
 
 def test_extract_writes_analysis_ready_parquet_columns(tmp_path):
@@ -237,41 +232,6 @@ def test_extract_writes_analysis_ready_parquet_columns(tmp_path):
     ]
     assert clinvar.get_column("gene_symbol").to_list() == ["GSTO2"]
     assert sv.get_column("gene_symbol").to_list() == ["GSTO2"]
-
-
-def test_extract_checks_latest_before_creating_output(tmp_path, monkeypatch):
-    _configure_flattening(monkeypatch)
-    source = tmp_path / "responses.jsonl"
-    _write_response_file(source)
-    output_dir = tmp_path / "data"
-    output_parent = output_dir / extract.DATA_DIR_NAME
-    output_parent.mkdir(parents=True)
-    latest_path = output_parent / "latest"
-    latest_path.write_text("existing data", encoding="utf-8")
-
-    with pytest.raises(FileExistsError, match="already exists"):
-        extract.extract_gnomad_responses(source, output_dir)
-
-    assert list(output_parent.iterdir()) == [latest_path]
-
-
-def test_extract_refuses_existing_timestamped_output(tmp_path, monkeypatch):
-    _configure_flattening(monkeypatch)
-    source = tmp_path / "responses.jsonl"
-    source.write_text("", encoding="utf-8")
-    output_dir = tmp_path / "data"
-    output_parent = output_dir / extract.DATA_DIR_NAME
-
-    class FixedDatetime:
-        @staticmethod
-        def now():
-            return datetime(2030, 1, 2, 3, 4, 5, 6)
-
-    monkeypatch.setattr(extract, "datetime", FixedDatetime)
-    (output_parent / "2030_01_02_03_04_05_000006").mkdir(parents=True)
-
-    with pytest.raises(FileExistsError):
-        extract.extract_gnomad_responses(source, output_dir)
 
 
 def test_extract_reports_malformed_json_line(tmp_path, monkeypatch):

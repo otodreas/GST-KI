@@ -16,7 +16,6 @@ from otodreas_gst_ki.gnomad.queries import (
 )
 from otodreas_gst_ki.utils import (
     create_timestamped_directory,
-    ensure_latest_symlink_available,
     update_latest_symlink,
 )
 
@@ -200,9 +199,7 @@ def fetch_genes(
         ) from error
     output_parent = Path(output_dir) / DATA_DIR_NAME
     output_parent.mkdir(parents=True, exist_ok=True)
-    ensure_latest_symlink_available(output_parent)
     output_path = create_timestamped_directory(output_parent, datetime.now())
-    latest_path = update_latest_symlink(output_parent, output_path)
     # TODO: dump config into data dir. decide if we should just essentially cp the file or dump the model that was used
     query_path = output_path / "queries.graphql"
     query_path.write_bytes(QUERY_FILE.read_bytes())
@@ -231,4 +228,5 @@ def fetch_genes(
             )
 
     logger.info("Saved gnomAD responses and GraphQL documents to %s", output_path)
+    latest_path = update_latest_symlink(output_parent, output_path)
     return (output_path, latest_path)

@@ -9,7 +9,6 @@ from typing import Any
 from otodreas_gst_ki.gnomad import flatten
 from otodreas_gst_ki.utils import (
     create_timestamped_directory,
-    ensure_latest_symlink_available,
     update_latest_symlink,
 )
 
@@ -30,7 +29,6 @@ def extract_gnomad_responses(
 
     output_parent = Path(output_dir) / DATA_DIR_NAME
     output_parent.mkdir(parents=True, exist_ok=True)
-    ensure_latest_symlink_available(output_parent)
     conversion_path = create_timestamped_directory(output_parent, datetime.now())
 
     for table, frame in frames.items():
@@ -44,7 +42,6 @@ def extract_gnomad_responses(
         json.dumps(manifest, indent=2) + "\n",
         encoding="utf-8",
     )
-    latest_path = update_latest_symlink(output_parent, conversion_path)
 
     logger.info(
         "Extracted gnomAD Parquet files from %s into %s: "
@@ -56,6 +53,8 @@ def extract_gnomad_responses(
         frames["clinvar"].height,
         frames["sv"].height,
     )
+
+    latest_path = update_latest_symlink(output_parent, conversion_path)
     return conversion_path, latest_path
 
 
@@ -88,7 +87,7 @@ def _load_jsonl(source: Path) -> dict[str, list[dict[str, Any]]]:
 
 def _response_file(input_path: str | Path) -> Path:
     path = Path(input_path)
-    if path.is_dir():
+    if path.is_dir() or path.is_symlink():
         path /= RESPONSE_FILENAME
     if path.suffix.lower() != ".jsonl":
         raise ValueError(f"Expected a '.jsonl' response file: {path}")

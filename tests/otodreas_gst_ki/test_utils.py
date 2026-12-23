@@ -6,8 +6,8 @@ from pathlib import Path
 import pytest
 
 from otodreas_gst_ki.utils import (
+    _ensure_latest_symlink_available,
     create_timestamped_directory,
-    ensure_latest_symlink_available,
     update_latest_symlink,
 )
 
@@ -31,20 +31,20 @@ def test_create_timestamped_directory_refuses_existing_directory(tmp_path):
 
 
 def test_ensure_latest_symlink_available_allows_missing_or_symlink(tmp_path):
-    ensure_latest_symlink_available(tmp_path)
+    _ensure_latest_symlink_available(tmp_path)
     target_path = tmp_path / "target"
     target_path.mkdir()
     (tmp_path / "latest").symlink_to(target_path.name, target_is_directory=True)
 
-    ensure_latest_symlink_available(tmp_path)
+    _ensure_latest_symlink_available(tmp_path)
 
 
-def test_ensure_latest_symlink_available_rejects_regular_file(tmp_path):
+def test__ensure_latest_symlink_available_rejects_regular_file(tmp_path):
     latest_path = tmp_path / "latest"
     latest_path.write_text("existing data", encoding="utf-8")
 
     with pytest.raises(FileExistsError, match="already exists"):
-        ensure_latest_symlink_available(tmp_path)
+        _ensure_latest_symlink_available(tmp_path)
 
 
 def test_update_latest_symlink_creates_and_replaces_relative_link(tmp_path):

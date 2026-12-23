@@ -10,13 +10,7 @@ logger = logging.getLogger(__name__)
 TIMESTAMP_FORMAT = "%Y_%m_%d_%H_%M_%S_%f"
 
 
-def create_timestamped_directory(output_parent: Path, timestamp: datetime) -> Path:
-    output_path = output_parent / timestamp.strftime(TIMESTAMP_FORMAT)
-    output_path.mkdir()
-    return output_path
-
-
-def ensure_latest_symlink_available(output_parent: Path) -> None:
+def _ensure_latest_symlink_available(output_parent: Path) -> None:
     latest_path = output_parent / "latest"
     if latest_path.exists() and not latest_path.is_symlink():
         raise FileExistsError(
@@ -24,8 +18,14 @@ def ensure_latest_symlink_available(output_parent: Path) -> None:
         )
 
 
+def create_timestamped_directory(output_parent: Path, timestamp: datetime) -> Path:
+    output_path = output_parent / timestamp.strftime(TIMESTAMP_FORMAT)
+    output_path.mkdir()
+    return output_path
+
+
 def update_latest_symlink(output_parent: Path, target_path: Path) -> Path:
-    ensure_latest_symlink_available(output_parent)
+    _ensure_latest_symlink_available(output_parent)
     latest_path = output_parent / "latest"
     temporary_latest_path = output_parent / f".latest-{uuid4().hex}"
     try:

@@ -103,6 +103,7 @@ def test_fetch_genes_writes_raw_responses_and_graphql_copies(monkeypatch, tmp_pa
         request_delay=0,
     )
 
+    assert result.resolve() == latest_path.resolve()
     output_parent = output_dir / fetch.DATA_DIR_NAME
     assert isinstance(result, Path)
     assert isinstance(latest_path, Path)

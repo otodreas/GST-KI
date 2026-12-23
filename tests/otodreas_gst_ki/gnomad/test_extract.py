@@ -183,6 +183,7 @@ def test_extract_writes_dated_parquet_tables_manifest_and_latest(
     result, latest_path = extract.extract_gnomad_responses(source, output_dir)
 
     assert result.parent == output_parent
+    assert result.resolve() == latest_path.resolve()
     assert {path.name for path in result.iterdir()} == {
         "gene.parquet",
         "snv.parquet",

@@ -20,11 +20,6 @@ repos:
       language: system
       types: [ python ]
       files: ^src/
-    - id: marimo-check
-      name: marimo check
-      entry: uv run marimo check
-      language: system
-      files: ^main\.py$
     # - id: nbstripout
     #   name: nbstripout
     #   entry: uv run nbstripout

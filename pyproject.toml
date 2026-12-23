@@ -34,6 +34,7 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "jupyterlab>=4.6.6",
+    "jupytext>=1.19.8",
     "nbstripout>=0.9.1",
     "notebook>=7.6.5",
     "numpydoc>=1.11.0",
@@ -45,13 +46,6 @@ dev = [
 
 [tool.ty.src]  # for uvx ty check
 exclude = ["**/*.ipynb"]  # ty still checks this in my IDE
-
-[tool.ruff.lint.per-file-ignores]
-# relax linter on pipeline runner
-"main.py" = [
-    "B018",  # [useless-expression](https://docs.astral.sh/ruff/rules/useless-expression/)
-    "F841",  # [unused-variable](https://docs.astral.sh/ruff/rules/unused-variable/)
-]
 
 [tool.numpydoc_validation]
 # Run all checks EXCEPT the ones listed after "all"

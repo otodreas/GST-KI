@@ -46,6 +46,13 @@ dev = [
 [tool.ty.src]  # for uvx ty check
 exclude = ["**/*.ipynb"]  # ty still checks this in my IDE
 
+[tool.ruff.lint.per-file-ignores]
+# relax linter on pipeline runner
+"main.py" = [
+    "B018",  # [useless-expression](https://docs.astral.sh/ruff/rules/useless-expression/)
+    # "F841",  # [unused-variable](https://docs.astral.sh/ruff/rules/unused-variable/)
+]
+
 [tool.numpydoc_validation]
 # Run all checks EXCEPT the ones listed after "all"
 checks = ["all", "ES01", "SA01", "EX01", "GL08"]

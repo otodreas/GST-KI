@@ -1,3 +1,5 @@
+"""Tests for extracting gnomAD responses into Parquet files."""
+
 import json
 from datetime import datetime
 
@@ -178,7 +180,7 @@ def test_extract_writes_dated_parquet_tables_manifest_and_latest(
     _write_response_file(source)
     output_parent = tmp_path / "gnomad_parquet"
 
-    result = extract.extract_gnomad_responses(source, output_parent)
+    result, latest_path = extract.extract_gnomad_responses(source, output_parent)
 
     datetime.strptime(result.name, "%Y_%m_%d_%H_%M_%S_%f")
     assert {path.name for path in result.iterdir()} == {
@@ -198,7 +200,7 @@ def test_extract_writes_dated_parquet_tables_manifest_and_latest(
         "source_jsonl": str(source.resolve()),
         "tables": {"gene": 1, "snv": 1, "clinvar": 1, "sv": 1},
     }
-    latest_path = output_parent / "latest"
+    assert latest_path == output_parent / "latest"
     assert latest_path.is_symlink()
     assert latest_path.readlink() == result.relative_to(output_parent)
     assert latest_path.resolve() == result
@@ -208,7 +210,7 @@ def test_extract_writes_analysis_ready_parquet_columns(tmp_path):
     source = tmp_path / "responses.jsonl"
     _write_full_gnomad_response_file(source)
 
-    result = extract.extract_gnomad_responses(source, tmp_path / "gnomad_parquet")
+    result, _ = extract.extract_gnomad_responses(source, tmp_path / "gnomad_parquet")
 
     gene = pl.read_parquet(result / "gene.parquet")
     snv = pl.read_parquet(result / "snv.parquet")
@@ -233,6 +235,21 @@ def test_extract_writes_analysis_ready_parquet_columns(tmp_path):
     ]
     assert clinvar.get_column("gene_symbol").to_list() == ["GSTO2"]
     assert sv.get_column("gene_symbol").to_list() == ["GSTO2"]
+
+
+def test_extract_checks_latest_before_creating_output(tmp_path, monkeypatch):
+    _configure_flattening(monkeypatch)
+    source = tmp_path / "responses.jsonl"
+    _write_response_file(source)
+    output_parent = tmp_path / "gnomad_parquet"
+    output_parent.mkdir()
+    latest_path = output_parent / "latest"
+    latest_path.write_text("existing data", encoding="utf-8")
+
+    with pytest.raises(FileExistsError, match="already exists"):
+        extract.extract_gnomad_responses(source, output_parent)
+
+    assert list(output_parent.iterdir()) == [latest_path]
 
 
 def test_extract_refuses_existing_timestamped_output(tmp_path, monkeypatch):

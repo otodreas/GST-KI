@@ -6,7 +6,6 @@ import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any
-from uuid import uuid4
 
 from otodreas_gst_ki.gnomad.config import GnomadConfig, GnomadGeneConfig
 from otodreas_gst_ki.gnomad.queries import (
@@ -14,6 +13,11 @@ from otodreas_gst_ki.gnomad.queries import (
     SCHEMA_FILE,
     QueryOperation,
     get_query_operations,
+)
+from otodreas_gst_ki.utils import (
+    create_timestamped_directory,
+    ensure_latest_symlink_available,
+    update_latest_symlink,
 )
 
 from .client import HttpClient
@@ -193,27 +197,11 @@ def fetch_genes(
         raise ValueError(
             f"queries.graphql does not define required operation {error.args[0]!r}"
         ) from error
-    output_parent = Path(output_dir)
+    output_parent = Path(output_dir) / "gnomad_fetch"
     output_parent.mkdir(parents=True, exist_ok=True)
-    latest_path = output_parent / "latest"
-    if latest_path.exists() and not latest_path.is_symlink():
-        raise FileExistsError(
-            f"Cannot create latest symlink because {latest_path} already exists"
-        )
-    output_path = output_parent / datetime.now().strftime("%Y_%m_%d_%H_%M")
-    output_path.mkdir()
-    temporary_latest_path = output_parent / f".latest-{uuid4().hex}"
-    try:
-        temporary_latest_path.symlink_to(
-            output_path.name,
-            target_is_directory=True,
-        )
-        temporary_latest_path.replace(latest_path)
-    finally:
-        temporary_latest_path.unlink(missing_ok=True)
-    logger.info(
-        "Updated latest gnomAD output symlink: %s -> %s", latest_path, output_path
-    )
+    ensure_latest_symlink_available(output_parent)
+    output_path = create_timestamped_directory(output_parent, datetime.now())
+    latest_path = update_latest_symlink(output_parent, output_path)
     # TODO: dump config into data dir. decide if we should just essentially cp the file or dump the model that was used
     query_path = output_path / "queries.graphql"
     query_path.write_bytes(QUERY_FILE.read_bytes())

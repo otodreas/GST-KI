@@ -108,7 +108,7 @@ def test_fetch_genes_writes_raw_responses_and_graphql_copies(monkeypatch, tmp_pa
     assert isinstance(latest_path, Path)
     assert result.parent == output_dir
     assert latest_path == output_dir / "latest"
-    datetime.strptime(result.name, "%Y_%m_%d_%H_%M")
+    datetime.strptime(result.name, "%Y_%m_%d_%H_%M_%S_%f")
     operation_names = ["Gene", "VariantsInGene", "StructuralVariantsInGene"]
     expected_names = {
         "responses.jsonl",
@@ -482,8 +482,8 @@ def test_fetch_genes_fails_if_timestamped_directory_already_exists(
 def test_fetch_genes_updates_latest_symlink(monkeypatch, tmp_path):
     timestamps = iter(
         (
-            datetime(2026, 1, 2, 3, 4),
-            datetime(2026, 1, 2, 3, 5),
+            datetime(2026, 1, 2, 3, 4, 0),
+            datetime(2026, 1, 2, 3, 4, 1),
         )
     )
 

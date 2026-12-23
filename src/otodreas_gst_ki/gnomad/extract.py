@@ -5,9 +5,13 @@ import logging
 from datetime import datetime
 from pathlib import Path
 from typing import Any
-from uuid import uuid4
 
 from otodreas_gst_ki.gnomad import flatten
+from otodreas_gst_ki.utils import (
+    create_timestamped_directory,
+    ensure_latest_symlink_available,
+    update_latest_symlink,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -17,17 +21,16 @@ RESPONSE_FILENAME = "responses.jsonl"
 def extract_gnomad_responses(
     input_path: str | Path,
     output_dir: str | Path,
-) -> Path:
+) -> tuple[Path, Path]:
     source = _response_file(input_path)
     rows_by_table = _load_jsonl(source)
     flatten.add_gene_metadata(rows_by_table)
     frames = flatten.create_dataframes(rows_by_table)
 
-    output_parent = Path(output_dir)
+    output_parent = Path(output_dir) / "gnomad_tables"
     output_parent.mkdir(parents=True, exist_ok=True)
-    conversion_name = datetime.now().strftime("%Y_%m_%d_%H_%M_%S_%f")
-    conversion_path = output_parent / conversion_name
-    conversion_path.mkdir()
+    ensure_latest_symlink_available(output_parent)
+    conversion_path = create_timestamped_directory(output_parent, datetime.now())
 
     for table, frame in frames.items():
         frame.write_parquet(conversion_path / f"{table}.parquet")
@@ -40,7 +43,7 @@ def extract_gnomad_responses(
         json.dumps(manifest, indent=2) + "\n",
         encoding="utf-8",
     )
-    _update_latest(output_parent, conversion_path)
+    latest_path = update_latest_symlink(output_parent, conversion_path)
 
     logger.info(
         "Extracted gnomAD Parquet files from %s into %s: "
@@ -52,7 +55,7 @@ def extract_gnomad_responses(
         frames["clinvar"].height,
         frames["sv"].height,
     )
-    return conversion_path
+    return conversion_path, latest_path
 
 
 def _load_jsonl(source: Path) -> dict[str, list[dict[str, Any]]]:
@@ -98,21 +101,3 @@ def _parse_record(line: str, source: Path, line_number: int) -> Any:
         return json.loads(line)
     except json.JSONDecodeError as error:
         raise ValueError(f"Invalid JSON in {source} at line {line_number}") from error
-
-
-def _update_latest(output_parent: Path, conversion_path: Path) -> None:
-    latest_path = output_parent / "latest"
-    if latest_path.exists() and not latest_path.is_symlink():
-        raise FileExistsError(
-            f"Cannot update latest symlink because {latest_path} already exists"
-        )
-
-    temporary_latest_path = output_parent / f".latest-{uuid4().hex}"
-    try:
-        temporary_latest_path.symlink_to(
-            conversion_path.name,
-            target_is_directory=True,
-        )
-        temporary_latest_path.replace(latest_path)
-    finally:
-        temporary_latest_path.unlink(missing_ok=True)

@@ -1,13 +1,35 @@
 """Shared filesystem utilities for the GST-KI package."""
 
 import logging
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from uuid import uuid4
+
+from graphql import OperationDefinitionNode, OperationType, parse
+
+from otodreas_gst_ki.gnomad.config import GnomadConfig
+from otodreas_gst_ki.gnomad.queries import QUERY_FILE
 
 logger = logging.getLogger(__name__)
 
 TIMESTAMP_FORMAT = "%Y_%m_%d_%H_%M_%S_%f"
+
+
+def estimate_api_fetch_time(config: GnomadConfig, delay: float) -> timedelta:
+    query_document = parse(QUERY_FILE.read_text(encoding="utf-8"))
+    n_queries = sum(
+        isinstance(definition, OperationDefinitionNode)
+        and definition.operation == OperationType.QUERY
+        for definition in query_document.definitions
+    )
+    estimate = timedelta(seconds=delay * n_queries * len(config.genes))
+    logger.info(
+        "Estimated gnomAD API fetch time for %d genes and %d queries: %s",
+        len(config.genes),
+        n_queries,
+        estimate,
+    )
+    return estimate
 
 
 def _ensure_latest_symlink_available(output_parent: Path) -> None:

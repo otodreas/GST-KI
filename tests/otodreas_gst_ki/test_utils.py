@@ -5,11 +5,41 @@ from pathlib import Path
 
 import pytest
 
+from otodreas_gst_ki import utils
+from otodreas_gst_ki.gnomad.config import load_gnomad_config
 from otodreas_gst_ki.utils import (
     _ensure_latest_symlink_available,
     create_timestamped_directory,
+    estimate_api_fetch_time,
     update_latest_symlink,
 )
+
+CONFIG_FIXTURE_DIR = Path(__file__).parent / "gnomad" / "fixtures" / "config"
+
+
+def test_estimate_api_fetch_time_counts_queries_per_gene(tmp_path, monkeypatch):
+    query_file = tmp_path / "queries.graphql"
+    query_file.write_text(
+        "query First { field } query Second { field } mutation Update { field }",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(utils, "QUERY_FILE", query_file)
+    config = load_gnomad_config(CONFIG_FIXTURE_DIR / "fetch_gnomad_test.jsonc")
+
+    estimate = estimate_api_fetch_time(config, delay=0.5)
+
+    assert estimate.total_seconds() == 2
+
+
+def test_estimate_api_fetch_time_errors_when_query_file_is_missing(
+    tmp_path,
+    monkeypatch,
+):
+    monkeypatch.setattr(utils, "QUERY_FILE", tmp_path / "missing.graphql")
+    config = load_gnomad_config(CONFIG_FIXTURE_DIR / "fetch_gnomad_test.jsonc")
+
+    with pytest.raises(FileNotFoundError):
+        estimate_api_fetch_time(config, delay=1)
 
 
 def test_create_timestamped_directory_uses_shared_format(tmp_path):

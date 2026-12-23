@@ -104,10 +104,11 @@ def test_fetch_genes_writes_raw_responses_and_graphql_copies(monkeypatch, tmp_pa
         request_delay=0,
     )
 
+    output_parent = output_dir / fetch.DATA_DIR_NAME
     assert isinstance(result, Path)
     assert isinstance(latest_path, Path)
-    assert result.parent == output_dir
-    assert latest_path == output_dir / "latest"
+    assert result.parent == output_parent
+    assert latest_path == output_parent / "latest"
     datetime.strptime(result.name, "%Y_%m_%d_%H_%M_%S_%f")
     operation_names = ["Gene", "VariantsInGene", "StructuralVariantsInGene"]
     expected_names = {
@@ -119,7 +120,7 @@ def test_fetch_genes_writes_raw_responses_and_graphql_copies(monkeypatch, tmp_pa
     assert latest_path.is_symlink()
     assert latest_path.readlink() == Path(result.name)
     assert latest_path.resolve() == result
-    assert set(output_dir.iterdir()) == {result, latest_path}
+    assert set(output_parent.iterdir()) == {result, latest_path}
 
     jsonl_path = result / "responses.jsonl"
     jsonl_text = jsonl_path.read_text(encoding="utf-8")
@@ -311,7 +312,7 @@ def test_fetch_writes_each_response_before_the_next_request(monkeypatch, tmp_pat
             request_delay=0,
         )
 
-    run_dir = next(output_dir.iterdir())
+    run_dir = next((output_dir / fetch.DATA_DIR_NAME).iterdir())
     records = [
         json.loads(line)
         for line in (run_dir / "responses.jsonl")
@@ -376,7 +377,7 @@ def test_fetch_rejects_invalid_query_before_creating_http_client(monkeypatch, tm
             request_delay=0,
         )
 
-    assert not output_dir.exists()
+    assert not (output_dir / fetch.DATA_DIR_NAME).exists()
 
 
 @pytest.mark.parametrize(
@@ -448,7 +449,7 @@ def test_fetch_rejects_gene_identity_mismatch(
             request_delay=0,
         )
 
-    run_dir = next((tmp_path / "responses").iterdir())
+    run_dir = next((tmp_path / "responses" / fetch.DATA_DIR_NAME).iterdir())
     assert (run_dir / "responses.jsonl").read_text(encoding="utf-8") == ""
 
 
@@ -519,8 +520,9 @@ def test_fetch_genes_updates_latest_symlink(monkeypatch, tmp_path):
 
 def test_fetch_genes_preserves_existing_file_named_latest(monkeypatch, tmp_path):
     output_dir = tmp_path / "responses"
-    output_dir.mkdir()
-    latest_path = output_dir / "latest"
+    output_parent = output_dir / fetch.DATA_DIR_NAME
+    output_parent.mkdir(parents=True)
+    latest_path = output_parent / "latest"
     latest_path.write_text("existing data", encoding="utf-8")
 
     with pytest.raises(FileExistsError, match="already exists"):
@@ -531,4 +533,4 @@ def test_fetch_genes_preserves_existing_file_named_latest(monkeypatch, tmp_path)
         )
 
     assert latest_path.read_text(encoding="utf-8") == "existing data"
-    assert list(output_dir.iterdir()) == [latest_path]
+    assert list(output_parent.iterdir()) == [latest_path]

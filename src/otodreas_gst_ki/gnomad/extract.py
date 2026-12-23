@@ -16,6 +16,7 @@ from otodreas_gst_ki.utils import (
 logger = logging.getLogger(__name__)
 
 RESPONSE_FILENAME = "responses.jsonl"
+DATA_DIR_NAME = "gnomad_tables"
 
 
 def extract_gnomad_responses(
@@ -27,7 +28,7 @@ def extract_gnomad_responses(
     flatten.add_gene_metadata(rows_by_table)
     frames = flatten.create_dataframes(rows_by_table)
 
-    output_parent = Path(output_dir) / "gnomad_tables"
+    output_parent = Path(output_dir) / DATA_DIR_NAME
     output_parent.mkdir(parents=True, exist_ok=True)
     ensure_latest_symlink_available(output_parent)
     conversion_path = create_timestamped_directory(output_parent, datetime.now())

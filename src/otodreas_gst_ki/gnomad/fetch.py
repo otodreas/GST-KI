@@ -26,6 +26,7 @@ logger = logging.getLogger(__name__)
 
 API_URL = "https://gnomad.broadinstitute.org/api"
 DEFAULT_REQUEST_DELAY = 6.0
+DATA_DIR_NAME = "gnomad_fetch"
 
 
 class GraphQLResponseError(ValueError):
@@ -197,7 +198,7 @@ def fetch_genes(
         raise ValueError(
             f"queries.graphql does not define required operation {error.args[0]!r}"
         ) from error
-    output_parent = Path(output_dir) / "gnomad_fetch"
+    output_parent = Path(output_dir) / DATA_DIR_NAME
     output_parent.mkdir(parents=True, exist_ok=True)
     ensure_latest_symlink_available(output_parent)
     output_path = create_timestamped_directory(output_parent, datetime.now())

@@ -6,12 +6,14 @@ This module contains the functions that generate figures.
 
 | Function | Lives in | Job |
 |---|---|---|
-| `panel_*` | `figN.py` | Takes a dataframe and an `Axes`, does the matplotlib work, returns the same `Axes`. |
-| `make_figure` | `figN.py` | Takes a dataframe, makes the subplots, runs the panel functions on the axes, saves the figure if given `out_dir`, returns a `Figure`. Runs in a notebook. |
+| `panel_*` | `figN.py` | Takes the required Polars data and an `Axes`, does the matplotlib work, returns the same `Axes`. |
+| `make_figure` | `figN.py` | Takes the required Polars data, makes the subplots, runs the panel functions on the axes, saves the figure if given `out_dir`, returns a `Figure`. Runs in a notebook. |
 | `save` | `figN.py` | Calls `make_figure` with `out_dir`, then closes the figure. |
 | `save_all` | `save_all.py` (a separate file) | Runs every figure's `save`. This is what the command line runs. |
 
 One `figN.py` per figure.
+
+`fig1.py` provides panels for variant counts by gene, variant annotations by gene, exonic-variant MAF, variant-class breakdown, exonic and other consequence breakdowns, the missense/synonymous ratio, and ClinVar variants by gene. The ClinVar panel is displayed separately and is intentionally not called by Figure 1's `make_figure`.
 
 Not yet: tables of the plotted numbers. When they are added, `save` writes them next to the PDF.
 

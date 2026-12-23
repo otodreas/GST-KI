@@ -124,3 +124,7 @@ uv run numpydoc lint <file>
 ### Working with gnomAD data
 
 When working with data fetched from the gnomAD API, there will often be a timestamped folder in the repo containing a `jsonl` file with one line per api request. You should treat the most recent API pull as your source of truth when writing downstream code since I periodically rerun fetch.
+
+### Testing
+
+- Do not write tests for plotting functions

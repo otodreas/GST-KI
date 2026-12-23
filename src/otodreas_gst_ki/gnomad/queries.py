@@ -1,6 +1,5 @@
 from dataclasses import dataclass
 from importlib.resources import files
-from pathlib import Path
 
 from graphql import (
     DocumentNode,
@@ -12,7 +11,7 @@ from graphql import (
 )
 
 QUERY_FILE = files(__package__).joinpath("gnomad_api/queries.graphql")
-SCHEMA_FILE = Path(__file__).resolve().parents[3] / "schema/gnomad/schema.graphql"
+SCHEMA_FILE = files(__package__).joinpath("gnomad_api/schema.graphql")
 QUERY_SOURCE = QUERY_FILE.read_text(encoding="utf-8")
 SCHEMA_SOURCE = SCHEMA_FILE.read_text(encoding="utf-8")
 GRAPHQL_SCHEMA = build_schema(SCHEMA_SOURCE)

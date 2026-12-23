@@ -47,7 +47,11 @@ dev = [
 exclude = ["**/*.ipynb"]  # ty still checks this in my IDE
 
 [tool.ruff.lint.per-file-ignores]
-"main.py" = ["B018", "F841"]  # relax linter on pipeline runner
+# relax linter on pipeline runner
+"main.py" = [
+    "B018",  # [useless-expression](https://docs.astral.sh/ruff/rules/useless-expression/)
+    "F841",  # [unused-variable](https://docs.astral.sh/ruff/rules/unused-variable/)
+]
 
 [tool.numpydoc_validation]
 # Run all checks EXCEPT the ones listed after "all"

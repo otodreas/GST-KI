@@ -29,11 +29,15 @@ Python logging is configured in [`__init__.py`](src/otodreas_gst_ki/__init__.py)
 
 ### Style
 
-- Don't reassign a variable to a transformed version of itself. Give each meaningful stage its own name, or chain steps whose intermediates you won't inspect. Loop counters and accumulators are fine.
+- When writing markdown, keep paragraphs to one line, since my editor wraps markdown text.
+- Don't reassign a variable to a transformed version of itself. Give each meaningful stage its own name, or chain steps whose intermediates you won't inspect. Loop counters and accumulators are fine. Appropriate variable naming might look like the example below. When memory is a concern, use lazy frames or function scope instead of reassigning names.
 ```py
+# 
 raw_df = read_data(path_to_data)
 filtered_df = filter_data(raw_df)
 qc_df = qc_data(filtered_df)
+
+
 ```
 - Always include a one-line summary string (`"""lorem ipsum"""`) at the top of a python file in the source code or tests.
 - Write public functions at the top of Python files, and helpers below, and helpers to those helpers below. Files should follow the "stepdown rule".

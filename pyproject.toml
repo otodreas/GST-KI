@@ -10,7 +10,6 @@ requires-python = ">=3.14"
 license = "MIT"
 license-files = ["LICEN[CS]E*"]
 dependencies = [
-    "duckdb>=2.0.1",
     "graphql-core>=3.3.2",
     "marimo>=0.26.1",
     "matplotlib>=3.11.2",
@@ -41,6 +40,7 @@ dev = [
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
     "ruff>=0.17.5",
+    "ty>=1.5.0",
 ]
 
 [tool.ty.src]  # for uvx ty check

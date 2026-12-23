@@ -1,4 +1,4 @@
-"""Polars schemas and hand-authored gnomAD response flattening. Flattening logic should be written by hand to accommodate effective SQL and reasoning about data."""
+"""Polars schemas and hand-authored gnomAD response flattening."""
 
 import logging
 from typing import Any
@@ -7,7 +7,6 @@ import polars as pl
 
 logger = logging.getLogger(__name__)
 
-# TODO: in the future, the flattening could be less manual with pl.json_normalize and pl.unnest (unnest is needed bc the normalization doesnt know how do deal with keys with lists containing dicts (eg clinvar_variants)
 TABLE_SCHEMAS: dict[str, pl.Schema] = {
     "gene": pl.Schema(
         {
@@ -27,6 +26,8 @@ TABLE_SCHEMAS: dict[str, pl.Schema] = {
     "snv": pl.Schema(
         {
             "gene_id": pl.String(),
+            "gene_symbol": pl.String(),
+            "canonical_transcript_id": pl.String(),
             "dataset_id": pl.String(),
             "reference_genome": pl.String(),
             "variant_id": pl.String(),
@@ -39,11 +40,15 @@ TABLE_SCHEMAS: dict[str, pl.Schema] = {
             "genome__filters": pl.List(pl.String()),
             "joint__ac": pl.Int64(),
             "joint__an": pl.Int64(),
+            "af_joint": pl.Float64(),
+            "exonic": pl.Boolean(),
+            "in_clinvar": pl.Boolean(),
         }
     ),
     "clinvar": pl.Schema(
         {
             "gene_id": pl.String(),
+            "gene_symbol": pl.String(),
             "dataset_id": pl.String(),
             "reference_genome": pl.String(),
             "variant_id": pl.String(),
@@ -65,6 +70,7 @@ TABLE_SCHEMAS: dict[str, pl.Schema] = {
     "sv": pl.Schema(
         {
             "gene_id": pl.String(),
+            "gene_symbol": pl.String(),
             "dataset_id": pl.String(),
             "reference_genome": pl.String(),
             "variant_id": pl.String(),
@@ -115,6 +121,21 @@ def create_dataframes(
     return frames
 
 
+def add_gene_metadata(rows_by_table: dict[str, list[dict[str, Any]]]) -> None:
+    gene_metadata = {row["gene_id"]: row for row in rows_by_table["gene"]}
+    for table in ("snv", "clinvar", "sv"):
+        for row_number, row in enumerate(rows_by_table[table], start=1):
+            gene = gene_metadata.get(row["gene_id"])
+            if gene is None:
+                raise ValueError(
+                    f"Cannot add gene metadata to {table} row {row_number}: "
+                    f"no Gene response for gene_id={row['gene_id']!r}"
+                )
+            row["gene_symbol"] = gene["gene_symbol"]
+            if table == "snv":
+                row["canonical_transcript_id"] = gene["canonical_transcript_id"]
+
+
 def _flatten_gene(record: dict[str, Any]) -> list[dict[str, Any]]:
     gene = record["response"]["data"]["gene"]
     constraint = gene["gnomad_constraint"]
@@ -123,7 +144,7 @@ def _flatten_gene(record: dict[str, Any]) -> list[dict[str, Any]]:
     return [
         {
             "gene_id": gene["gene_id"],
-            "gene_symbol": variables["geneSymbol"],
+            "gene_symbol": gene["symbol"],
             "reference_genome": variables["referenceGenome"],
             "symbol": gene["symbol"],
             "canonical_transcript_id": gene["canonical_transcript_id"],
@@ -151,14 +172,21 @@ def _flatten_snvs(record: dict[str, Any]) -> list[dict[str, Any]]:
     gene = record["response"]["data"]["gene"]
     variables = record["variables"]
     variants = gene["variants"]
+    clinvar_variant_ids = {
+        variant["variant_id"] for variant in gene["clinvar_variants"]
+    }
     flattened_rows = []
     missing_joint_count = 0
     for variant in variants:
+        joint = variant["joint"]
+        joint_ac = joint["ac"] if joint is not None else None
+        joint_an = joint["an"] if joint is not None else None
+        variant_id = variant["variant_id"]
         row = {
             "gene_id": record["gene_id"],
             "dataset_id": variables["datasetId"],
             "reference_genome": variables["referenceGenome"],
-            "variant_id": variant["variant_id"],
+            "variant_id": variant_id,
             "consequence": variant["consequence"],
             "rsids": variant["rsids"],
             "transcript_id": variant["transcript_id"],
@@ -166,19 +194,22 @@ def _flatten_snvs(record: dict[str, Any]) -> list[dict[str, Any]]:
             "alt": variant["alt"],
             "exome__filters": None,
             "genome__filters": None,
-            "joint__ac": None,
-            "joint__an": None,
+            "joint__ac": joint_ac,
+            "joint__an": joint_an,
+            "af_joint": (
+                joint_ac / joint_an
+                if joint_ac is not None and joint_an is not None and joint_an > 0
+                else None
+            ),
+            "exonic": variant["consequence"] != "intron_variant",
+            "in_clinvar": variant_id in clinvar_variant_ids,
         }
         exome = variant["exome"]
         genome = variant["genome"]
-        joint = variant["joint"]
         if exome is not None:
             row["exome__filters"] = exome["filters"]
         if genome is not None:
             row["genome__filters"] = genome["filters"]
-        if joint is not None:
-            row["joint__ac"] = joint["ac"]
-            row["joint__an"] = joint["an"]
         if row["joint__ac"] is None or row["joint__an"] is None:
             missing_joint_count += 1
         flattened_rows.append(row)

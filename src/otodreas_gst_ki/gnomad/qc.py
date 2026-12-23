@@ -18,9 +18,9 @@ def filter_variants(df: pl.DataFrame) -> pl.DataFrame:
     Parameters
     ----------
     df : pl.DataFrame
-        SNV frame joined with gene metadata to provide ``canonical_transcript_id``.
-        Must contain ``consequence``, ``transcript_id``, and either ``af_joint`` or
-        both ``joint__ac`` and ``joint__an``.
+        Flattened SNV frame with ``canonical_transcript_id``. Must contain
+        ``consequence``, ``transcript_id``, and either ``af_joint`` or both
+        ``joint__ac`` and ``joint__an``.
 
     Returns
     -------

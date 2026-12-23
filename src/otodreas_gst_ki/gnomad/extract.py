@@ -1,12 +1,11 @@
-"""Load gnomAD JSONL responses into operation-specific DuckDB tables."""
+"""Extract flattened gnomAD tables from JSONL into dated Parquet files."""
 
 import json
 import logging
+from datetime import datetime
 from pathlib import Path
 from typing import Any
-
-import duckdb
-import polars as pl
+from uuid import uuid4
 
 from otodreas_gst_ki.gnomad import flatten
 
@@ -15,24 +14,45 @@ logger = logging.getLogger(__name__)
 RESPONSE_FILENAME = "responses.jsonl"
 
 
-def load_gnomad_responses(
+def extract_gnomad_responses(
     input_path: str | Path,
-    connection: duckdb.DuckDBPyConnection,
-) -> None:
+    output_dir: str | Path,
+) -> Path:
     source = _response_file(input_path)
     rows_by_table = _load_jsonl(source)
+    flatten.add_gene_metadata(rows_by_table)
     frames = flatten.create_dataframes(rows_by_table)
-    _write_frames(connection, frames)
+
+    output_parent = Path(output_dir)
+    output_parent.mkdir(parents=True, exist_ok=True)
+    conversion_name = datetime.now().strftime("%Y_%m_%d_%H_%M_%S_%f")
+    conversion_path = output_parent / conversion_name
+    conversion_path.mkdir()
+
+    for table, frame in frames.items():
+        frame.write_parquet(conversion_path / f"{table}.parquet")
+
+    manifest = {
+        "source_jsonl": str(source.resolve()),
+        "tables": {table: frame.height for table, frame in frames.items()},
+    }
+    (conversion_path / "manifest.json").write_text(
+        json.dumps(manifest, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    _update_latest(output_parent, conversion_path)
 
     logger.info(
-        "Loaded gnomAD responses from %s into in-memory DuckDB: "
+        "Extracted gnomAD Parquet files from %s into %s: "
         "genes=%d, snvs=%d, clinvar_variants=%d, svs=%d",
         source,
-        len(rows_by_table["gene"]),
-        len(rows_by_table["snv"]),
-        len(rows_by_table["clinvar"]),
-        len(rows_by_table["sv"]),
+        conversion_path,
+        frames["gene"].height,
+        frames["snv"].height,
+        frames["clinvar"].height,
+        frames["sv"].height,
     )
+    return conversion_path
 
 
 def _load_jsonl(source: Path) -> dict[str, list[dict[str, Any]]]:
@@ -62,21 +82,6 @@ def _load_jsonl(source: Path) -> dict[str, list[dict[str, Any]]]:
     return rows_by_table
 
 
-def _write_frames(
-    connection: duckdb.DuckDBPyConnection,
-    frames: dict[str, pl.DataFrame],
-) -> None:
-    for table, frame in frames.items():
-        frame_name = f"{table}_frame"
-        connection.register(frame_name, frame)
-        try:
-            connection.execute(
-                f"CREATE OR REPLACE TABLE {table} AS SELECT * FROM {frame_name}"
-            )
-        finally:
-            connection.unregister(frame_name)
-
-
 def _response_file(input_path: str | Path) -> Path:
     path = Path(input_path)
     if path.is_dir():
@@ -93,3 +98,21 @@ def _parse_record(line: str, source: Path, line_number: int) -> Any:
         return json.loads(line)
     except json.JSONDecodeError as error:
         raise ValueError(f"Invalid JSON in {source} at line {line_number}") from error
+
+
+def _update_latest(output_parent: Path, conversion_path: Path) -> None:
+    latest_path = output_parent / "latest"
+    if latest_path.exists() and not latest_path.is_symlink():
+        raise FileExistsError(
+            f"Cannot update latest symlink because {latest_path} already exists"
+        )
+
+    temporary_latest_path = output_parent / f".latest-{uuid4().hex}"
+    try:
+        temporary_latest_path.symlink_to(
+            conversion_path.name,
+            target_is_directory=True,
+        )
+        temporary_latest_path.replace(latest_path)
+    finally:
+        temporary_latest_path.unlink(missing_ok=True)
